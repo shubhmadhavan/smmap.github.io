@@ -34,6 +34,11 @@ var SM_MAPS = {
   "wld_4":     ["Map_Geography/Map_World_Mountains_Block", "Block Mountains"],
   "wld_7":     ["Map_Geography/Map_World_Rivers", "Ocean Currents", "draft"],
   "wld_8":     ["Map_Geography/Map_World_Conflicts", "Conflict Zones", "draft"],
+  "wld_coal":    ["Map_Geography/Map_World_Coal", "Coalfields"],
+  "wld_oil":     ["Map_Geography/Map_World_Petroleum", "Petroleum"],
+  "wld_gas":     ["Map_Geography/Map_World_Natural_Gas", "Natural Gas"],
+  "wld_shale":   ["Map_Geography/Map_World_Shale_Gas", "Shale Gas"],
+  "wld_bauxite": ["Map_Geography/Map_World_Bauxite", "Bauxite"],
 
   // Resources & Infra
   "coal":        ["Map_Economy/Map_2.1_Coal", "Coal"],

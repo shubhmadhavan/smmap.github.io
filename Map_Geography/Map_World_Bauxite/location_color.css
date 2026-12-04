@@ -1,0 +1,23 @@
+.leaflet-interactive {
+	cursor: crosshair;
+	stroke: #4b1fa8 !important;
+	color: #4b1fa8 !important;
+	fill: #ff6b6b !important;
+}
+
+.leaflet-interactive:hover {
+	stroke: #ffd166 !important;
+	color: #ffd166 !important;
+	stroke-width: 3px !important;
+}
+
+.polygon_leaflet {
+	stroke: #4b1fa8 !important;
+	fill: rgba(255, 107, 107, 0.4) !important;
+	stroke-width: 1.5px !important;
+}
+
+.polygon_leaflet:hover {
+	stroke: #ffd166 !important;
+	stroke-width: 2.5px !important;
+}

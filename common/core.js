@@ -13,6 +13,7 @@
 
   /* ---- Constants -------------------------------------------------------- */
 
+
   // Lat/Lng of the India base image's corners. Every India_OS_*.jpg shares
   // these bounds, so coordinates line up whichever theme is active.
   var IMAGE_BOUNDS = [[-2.0, 36.78], [41.33, 121.216]];
@@ -38,6 +39,7 @@
   };
   var HOME = '../index.html';
 
+
   // Map styles: base image + interface colours (html[data-theme], see app.css).
   // Ctrl/Alt/Cmd + 1-3 picks one; picking the active one again (or Ctrl+4) returns to the default.
   // The ids are the localStorage values used since the first version, so saved choices carry over.
@@ -51,11 +53,44 @@
 
   /* ---- Small helpers ---------------------------------------------------- */
 
+
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
+
+
+
+
+
+function roundTo(n, d) {
+  var f = Math.pow(10, d);
+  return Math.round(n * f) / f;
+}
+
+  /* ---- WKT parsing ... (keep the existing comment) ---- */
+
+  var DECIMALS = 2;   // 1 ≈ 11 km, 2 ≈ 1.1 km
+
+  function roundTo(n, d) {
+    var f = Math.pow(10, d);
+    return Math.round(n * f) / f;
+  }
+
+  // Drop consecutive identical points (rounding creates many of these)
+  function dedupe(pts, min) {
+    var out = pts.filter(function (p, i) {
+      return i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1];
+    });
+    return out.length >= min ? out : pts;   // never collapse a shape away
+  }
+
+  function toLatLng(pair) {
+    var p = pair.split(' ');
+    return [roundTo(parseFloat(p[1]), DECIMALS), roundTo(parseFloat(p[0]), DECIMALS)];
+  }
+  
 
   function isTyping(e) {
     var t = e.target;
@@ -108,7 +143,7 @@
       return rings.map(function (ring) {
         return {
           type: 'LineString',
-          coordinates: ring.replace(/[()]/g, '').split(', ').map(toLatLng),
+          coordinates: dedupe(ring.replace(/[()]/g, '').split(', ').map(toLatLng), 4),
           isPolygonBoundary: true
         };
       });
@@ -117,7 +152,7 @@
     if (type === 'LINESTRING') {
       return {
         type: 'LineString',
-        coordinates: wkt.replace(type, '').trim().slice(1, -1).split(', ').map(toLatLng)
+        coordinates: dedupe(wkt.replace(type, '').trim().slice(1, -1).split(', ').map(toLatLng), 2)
       };
     }
 

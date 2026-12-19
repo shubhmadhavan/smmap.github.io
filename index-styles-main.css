@@ -109,15 +109,6 @@ body::before {
   z-index: 1;
 }
 
-/* Warm tint */
-.folder-icon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgb(255 200 80 / 0.185);
-  z-index: 2;
-  pointer-events: none;
-}
 
 /* Shine sweep */
 .folder-icon::before {
@@ -221,3 +212,174 @@ body::before {
     transform: none;
   }
 }
+
+
+
+
+
+/* ============ folder-shaped cards ============ */
+.folder-icon {
+  --tab-h: 14px;                 /* tab height */
+  --tab-w: 40%;                  /* tab width before the slope */
+  --slope: 12px;                 /* horizontal run of the tab's sloped edge */
+  --bw: 1px;                     /* border thickness */
+  --folder-border: #3a3a5c;      /* set to your card's border colour */
+  --folder-fill: var(--panel);   /* card background */
+
+  --shape: polygon(
+    0 0,
+    var(--tab-w) 0,
+    calc(var(--tab-w) + var(--slope)) var(--tab-h),
+    100% var(--tab-h),
+    100% 100%,
+    0 100%
+  );
+
+  position: relative;
+  isolation: isolate;
+  overflow: visible;             /* never clip the shape */
+  border: 0;                     /* the border is redrawn below */
+  background: none;
+  box-shadow: none;
+  clip-path: var(--shape);
+
+  /* keep the image clear of the tab and the edges */
+  box-sizing: border-box;
+  padding: calc(var(--tab-h) + 8px) 8px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* border layer (full shape) */
+.folder-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--folder-border);
+  clip-path: var(--shape);
+}
+
+
+
+
+/* hover colour */
+.folder:hover .folder-icon {
+  --folder-border: #7c7cff;      /* your hover colour */
+}
+
+/* border layer (full shape) */
+.folder-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: -2;
+  background: var(--folder-border);
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  clip-path: var(--shape);
+  pointer-events: none;
+}
+
+/* fill layer (same shape, inset by the border width) */
+.folder-icon::after {
+  content: "";
+  position: absolute;
+  inset: var(--bw);
+  width: auto;
+  height: auto;
+  z-index: -1;
+  background: var(--folder-fill);
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  clip-path: var(--shape);
+  pointer-events: none;
+}
+
+
+
+
+.folder:hover .folder-icon {
+  transform: scale(1.08);
+}
+.folder-icon{
+  transition: transform 0.2s ease, filter 0.2s ease;
+  will-change: transform;
+}
+
+.folder:hover .folder-icon::before {
+  animation: shineSwipe 1.2s ease forwards !important;
+}
+.folder:hover .folder-label {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+
+
+.folder:hover .folder-icon {
+  transform: scale(1.08);
+}
+.folder-icon{
+  transition: transform 0.2s ease, filter 0.2s ease;
+  will-change: transform;
+}
+
+
+.folder:hover .folder-icon::before {
+  animation: shineSwipe 1.2s ease forwards !important;
+}
+.folder:hover .folder-label {
+  opacity: 1;
+}
+
+}
+
+
+/*
+.howto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.howto a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--line);
+  background: #2b2b2b;
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .15s, background .15s;
+
+  min-width: 18vw;
+  max-width: 18vw;
+}
+
+.howto a:hover { border-color: var(--accent); background: #1e1e1e; }
+
+.howto .n {
+  flex: none;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 10%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 .85rem/1 var(--sans);
+}
+.howto b { display: block; font-size: .9rem; line-height: 1.2; }
+.howto small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.25; }
+
+*/

@@ -336,10 +336,6 @@ body::before {
 }
 
 
-
-
-
-
 /* border layer (full shape) */
 .zipper::before {
   content: "";
@@ -371,14 +367,6 @@ body::before {
   clip-path: var(--shape);
   pointer-events: none;
 }
-
-
-
-
-
-
-
-
 
 .zipper:hover .zipper-label {
   transform: scale(1.08);
@@ -413,6 +401,5 @@ body::before {
 .zipper:hover .folder-label {
   opacity: 1;
 }
-
 
 }

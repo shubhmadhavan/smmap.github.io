@@ -215,12 +215,10 @@ body::before {
 
 
 
-
-
 /* ============ folder-shaped cards ============ */
 .folder-icon {
   --tab-h: 14px;                 /* tab height */
-  --tab-w: 40%;                  /* tab width before the slope */
+  --tab-w: 44%;                  /* tab width before the slope */
   --slope: 12px;                 /* horizontal run of the tab's sloped edge */
   --bw: 1px;                     /* border thickness */
   --folder-border: #3a3a5c;      /* set to your card's border colour */
@@ -262,11 +260,9 @@ body::before {
 }
 
 
-
-
 /* hover colour */
 .folder:hover .folder-icon {
-  --folder-border: #7c7cff;      /* your hover colour */
+  --folder-border: #41418e;      /* your hover colour */
 }
 
 /* border layer (full shape) */
@@ -301,9 +297,6 @@ body::before {
   pointer-events: none;
 }
 
-
-
-
 .folder:hover .folder-icon {
   transform: scale(1.08);
 }
@@ -319,8 +312,8 @@ body::before {
   opacity: 1;
 }
 
-@media (hover: hover) {
 
+@media (hover: hover) {
 
 .folder:hover .folder-icon {
   transform: scale(1.08);

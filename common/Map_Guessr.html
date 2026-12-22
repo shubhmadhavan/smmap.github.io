@@ -12,13 +12,14 @@
 
   <link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=2">
 
   <!-- maps.js picks the map from ?selection= and starts loading its data + colours -->
-  <script src="maps.js"></script>
+  <script src="maps.js?v=2"></script>
   <script src="leaflet.js" defer></script>
-  <script src="core.js" defer></script>
-  <script src="guessr.js" defer></script>
+  <script src="halftone.js?v=2" defer></script>
+  <script src="core.js?v=2" defer></script>
+  <script src="guessr.js?v=2" defer></script>
 </head>
 <body class="guessr">
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -28,12 +29,10 @@
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r=".9" fill="currentColor"/><circle cx="4.8" cy="12" r=".9" fill="currentColor"/><circle cx="4.8" cy="17" r=".9" fill="currentColor"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.7 9.4a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8v.4"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></symbol>
-    <symbol id="i-text" viewBox="0 0 24 24"><path d="M3.5 18 8.6 6l5.1 12M5.4 14h6.4M15.3 18l2.6-6.3 2.6 6.3M16.2 16h3.4"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 14.5l5-5 5 5"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
-    <symbol id="i-tiles" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.4"/><rect x="13" y="4" width="7" height="7" rx="1.4"/><rect x="4" y="13" width="7" height="7" rx="1.4"/><rect x="13" y="13" width="7" height="7" rx="1.4"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="5.6"/><path d="M15 15l4.5 4.5"/></symbol>
   </svg>
 
@@ -69,16 +68,9 @@
       <button class="arrow-btn down" title="Pan (S)" aria-label="Pan down"><svg class="icon"><use href="#i-up"/></svg></button>
     </div>
     <span class="rail-sep dpad-sep" aria-hidden="true"></span>
-    <button class="btn base-toggle" title="Tile map instead of the India image (B)" aria-label="Tile map" aria-pressed="false"><svg class="icon"><use href="#i-tiles"/></svg></button>
-    <div class="tile-theme">
-      <button class="btn tile-theme-btn" title="Map theme" aria-label="Map theme" aria-haspopup="menu" aria-expanded="false"><i class="tile-swatch"></i></button>
-      <div class="theme-pop" role="menu" aria-label="Map theme" hidden></div>
-    </div>
-    <div class="styles" role="group" aria-label="Base map">
-      <button class="swatch" data-theme-id="default" title="Standard map (Ctrl+4)"><img src="../Map_Images/india_icon_2.png" alt="Standard map"></button>
-      <button class="swatch" data-theme-id="isToggled3" title="Grey map with rivers (Ctrl+1)"><img src="../Map_Images/india_icon_3.png" alt="Grey map"></button>
-      <button class="swatch" data-theme-id="isToggled4" title="Green map (Ctrl+2)"><img src="../Map_Images/india_icon_4.png" alt="Green map"></button>
-      <button class="swatch" data-theme-id="isToggled1" title="Beige map (Ctrl+3)"><img src="../Map_Images/india_icon_1.png" alt="Beige map"></button>
+    <div class="drop">
+      <button class="btn theme-btn" aria-label="Map theme"></button>
+      <div class="drop-pop theme-pop" role="menu" aria-label="Map theme" hidden></div>
     </div>
   </div>
 

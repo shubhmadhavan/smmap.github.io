@@ -6,14 +6,15 @@
   <meta name="description" content="Shubh Madhavan's Map Repository – interactive maps of Indian and world geography, resources and history">
   <meta name="robots" content="index,follow">
   <meta name="author" content="Shubh Madhavan">
-  <meta name="theme-color" content="#151526">
+  <meta name="theme-color" content="#10111f">
   <title>World Geography · Shubh Madhavan's Map Repository</title>
 
   <link rel="icon" type="image/png" sizes="48x48" href="favicon/favicon-48x48.png">
   <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
   <link rel="manifest" href="favicon/site.webmanifest">
-  <link rel="stylesheet" href="index_styles.css">
-  <script src="index.js" defer></script>
+  <link rel="preload" href="common/fonts/rozha-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="index_styles.css?v=2">
+  <script src="index.js?v=2" defer></script>
 
   <!-- Low-priority fetch for the map page these cards open -->
   <link rel="prefetch" href="Map_Images/map_tiles/0_0_0.png" as="image">
@@ -26,9 +27,9 @@
   <link rel="prefetch" href="Map_Images/map_tiles/2_0_1.png" as="image">
   <link rel="prefetch" href="Map_Images/map_tiles/2_1_1.png" as="image">
   <link rel="prefetch" href="common/leaflet.js" as="script">
-  <link rel="prefetch" href="common/core.js" as="script">
-  <link rel="prefetch" href="common/learn.js" as="script">
-  <link rel="prefetch" href="common/app.css" as="style">
+  <link rel="prefetch" href="common/core.js?v=2" as="script">
+  <link rel="prefetch" href="common/learn.js?v=2" as="script">
+  <link rel="prefetch" href="common/app.css?v=2" as="style">
 </head>
 <body>
   <nav class="hub-nav" aria-label="Sections">
@@ -42,205 +43,100 @@
     </span>
   </nav>
 
-  <h1 class="title-header">Shubh Madhavan's Map Repository</h1>
+  <h1 class="visually-hidden">World Geography: Shubh Madhavan's Map Repository</h1>
 
-  <main id="zipper-wrapper">
-    <section class="zipper-section">
-      <h2 class="zipper-row-header">World Geography</h2>
-
-      <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">Countries, Coordinates, Orgs</h3>
-        <div class="zipper-grid">
-
-
-      <a class="zipper-block" href="Map_Geography/Map_World_3D/index.html" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_1_3d.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Countries (3D)</span>
+  <main class="sheet" style="--rows: 4">
+    <div class="row">
+      <h2 class="row-name">Countries, Coordinates, Orgs</h2>
+      <a class="sec" href="Map_Geography/Map_World_3D/index.html" draggable="false">
+        <img src="Map_Images/index/wld_1_3d.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Countries (3D)</span>
       </a>
 
-          
-  
-  
-  
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_1_cntr.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Countries</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_1" draggable="false">
+        <img src="Map_Images/index/wld_1_cntr.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Countries</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_2" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_2_lat.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Major Coordinates</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_2" draggable="false">
+        <img src="Map_Images/index/wld_2_lat.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Major Coordinates</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_orgs" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_2_lat.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Organisation HQs</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_orgs" draggable="false">
+        <img src="Map_Images/index/wld_2_lat.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Organisation HQs</span>
+      </a>
+    </div>
 
-        </div>
-      </div>
+    <div class="row">
+      <h2 class="row-name">Physical Features</h2>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_5" draggable="false">
+        <img src="Map_Images/index/wld_5_rivers.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Rivers of the World</span>
+      </a>
 
-      <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">Physical Features</h3>
-        <div class="zipper-grid">
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_6" draggable="false">
+        <img src="Map_Images/index/wld_6_sea.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Seas</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_5" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_5_rivers.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Rivers of the World</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_lakes" draggable="false">
+        <img src="Map_Images/index/wld_6_sea.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Lakes</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_6" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_6_sea.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Seas</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_3" draggable="false">
+        <img src="Map_Images/index/wld_3_fold.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Fold Mountains</span>
+      </a>
+    </div>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_lakes" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_6_sea.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Lakes</span>
-          </a>
+    <div class="row">
+      <div class="row-name" aria-hidden="true"></div>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_4" draggable="false">
+        <img src="Map_Images/index/wld_4_block.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Block Mountains</span>
+      </a>
 
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_7" draggable="false">
+        <img src="Map_Images/index/wld_6_sea.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Ocean Currents 🔧</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_3" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_3_fold.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Fold Mountains</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_8" draggable="false">
+        <img src="Map_Images/index/wld_1_cntr.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Conflict Zones</span>
+      </a>
+    </div>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_4" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_4_block.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Block Mountains</span>
-          </a>
+    <div class="row">
+      <h2 class="row-name">Energy &amp; Mineral Resources</h2>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_coal" draggable="false">
+        <img src="Map_Images/index/wld_coal.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Coalfields</span>
+      </a>
 
-          <!-- Not live yet. Move these inside this .zipper-grid when ready.
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_oil" draggable="false">
+        <img src="Map_Images/index/wld_oil.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Petroleum</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_7" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_7.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Ocean Currents 🔧</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_gas" draggable="false">
+        <img src="Map_Images/index/wld_gas.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Natural Gas</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_8" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_8.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Conflict Zones</span>
-          </a>
-          -->
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_shale" draggable="false">
+        <img src="Map_Images/index/wld_shale.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Shale Gas</span>
+      </a>
 
-        </div>
-      </div>
-
-
-            <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">Energy &amp; Mineral Resources</h3>
-        <div class="zipper-grid">
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_coal" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_coal.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Coalfields</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_oil" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_oil.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Petroleum</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_gas" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_gas.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Natural Gas</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_shale" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_shale.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Shale Gas</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wld_bauxite" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wld_bauxite.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Bauxite</span>
-          </a>
-
-        </div>
-      </div>
-
-
-    </section>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wld_bauxite" draggable="false">
+        <img src="Map_Images/index/wld_bauxite.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Bauxite</span>
+      </a>
+    </div>
   </main>
 </body>
 </html>

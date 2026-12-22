@@ -27,10 +27,18 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
 ## Shortcuts
  - **F4** toggle the list (sidebar), **/** filter it
  - **↑ / ↓** move through the list, **Enter** highlight the item on the map
- - **R** reveal all names, **T** (or **Ctrl + I**) show the notes inside the labels
+ - **R** reveal all names, **T** (or **Ctrl + I**) show the notes on the map
+ - **C** switch names between cards and labels, **Shift + C** change the card lines
+ - **+** add another map to this one, right-click a list entry to search it on Google
  - **W A S D** pan, **F / G** zoom in / out, **Z** change label size
  - **Ctrl + 1 / 2 / 3** Grey / Green / Beige map, **Ctrl + 4** back to the default
+ - **B** switch between the India image and the tile map
  - **Ctrl + H** home
+ - The toolbars fade out after a second: move to the left or right edge to bring them back (on phones, tap the map)
+
+### On the navigator pages
+ - **1–9** (or two digits quickly) open a section, **arrow keys** move, **Enter** opens
+ - Type a name to find a section, **Shift + 1–5** switch page, **Esc** all maps
 
 ## Quiz Mode
  - Use the **Learn / Quiz** switch under the map title (top left) to change mode for the same map
@@ -39,25 +47,43 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
 
 ## Adding a map
 1. Create a folder (e.g. `Map_Geography/Map_Lakes`) with `map_data.js` and `location_color.css`.
-   `map_data.js` is `const mapData = { "Name<br><span class='nl'>note; note</span>": "POINT (lon lat)", ... };`
-   (WKT copied from Google My Maps / QGIS: POINT, LINESTRING, POLYGON or GEOMETRYCOLLECTION; a key with `""` is a heading in the list).
+   `map_data.js` holds one row per place: name, info, coordinates.
+   ```js
+   var mapData = [
+   ["Glaciers", "", ""],
+   ["Hispar Glacier", "Hispar is source of Shigar River; another note", "POINT (75.2683702 36.0854816)"],
+   ];
+   ```
+   Info may be empty; separate several notes with `;`. A row without coordinates is a heading in the list.
+   Coordinates are WKT copied from Google My Maps / QGIS: POINT, LINESTRING, POLYGON or GEOMETRYCOLLECTION.
 2. Add one line to `common/maps.js`: `"lakes": ["Map_Geography/Map_Lakes", "Lakes"],`
-3. Add a card linking to `common/Map_Game_2_dark.html?selection=lakes` on one of the `index-N.html` pages.
+3. Add a section to one of the `index-N.html` pages:
+   ```html
+   <a class="sec" href="common/Map_Game_2_dark.html?selection=lakes" draggable="false">
+     <img src="Map_Images/index/lakes.png" alt="" decoding="async" draggable="false">
+     <span class="sec-label">Lakes</span>
+   </a>
+   ```
+4. Run `node tools/build_places.js` so the "Add another map" window can show and search its places.
+5. After changing existing data or colours, raise `SM_VERSION` in `common/maps.js` (and the `?v=` on a changed script or stylesheet) so returning visitors get the new files.
 
 ## Project layout
 | Path | What it is |
 | --- | --- |
-| `index.html`, `index-1…5.html` | Hub pages (`index.js` = zipper cards + type-to-find) |
+| `index.html`, `index-1…5.html` | Navigator pages (`index.js` = halftone pictures, keyboard; `index_styles.css`) |
 | `common/Map_Game_2_dark.html` + `learn.js` | Learn mode |
 | `common/Map_Game_dark.html` + `quiz.js` | Quiz mode |
 | `common/maps.js` | List of every map (selection key → folder, title) |
-| `common/core.js` | Shared: Leaflet map, base image, WKT parsing, themes, shortcuts |
+| `common/core.js` | Shared: Leaflet map, base image, WKT parsing, theme menu, fading toolbars, shortcuts |
+| `common/halftone.js` | The dots over the base map (can be turned off in the theme menu) |
+| `common/import.js`, `common/places.js` | "Add another map" window and the place names it searches (made by `tools/build_places.js`) |
+| `Map_Geography/Map_World_3D/3d/globe.js` | The 3D globe and its themes |
 | `common/app.css` | Layout and the three interface colour sets (standard, green, beige); each map's own colours live in its `location_color.css` |
 | `tools/optimize_images.py` | Optional: shrinks the base-map JPEGs (same dimensions, so plotting is unchanged) |
 
 ## Themes
 <div style="overflow: hidden;">
-  <p>4 Themes</p> 
+  <p>India map: Standard, Grey, Green, Beige. Tile map: 11 themes. All with optional halftone dots.</p> 
 </div>
 
 <p align="left">

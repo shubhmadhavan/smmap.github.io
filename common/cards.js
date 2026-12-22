@@ -1,5 +1,5 @@
 /* =========================================================================
-   SM-Map — Cards (Learn mode, optional)
+   SM-Map — Cards (Learn mode, the default way to show names)
 
    Shows a place's name as a card at the end of a leader line instead of a
    label. Cards place themselves clear of each other, other points and the
@@ -74,6 +74,13 @@
     var POS_KEY = 'cardPos:' + SM.key;
     var saved = {};
     try { saved = JSON.parse(SM.store.get(POS_KEY)) || {}; } catch (e) { saved = {}; }
+    // positions saved before the data files were split used "Name<br>notes" as the key
+    Object.keys(saved).forEach(function (k) {
+      var at = k.indexOf('<br>');
+      if (at < 0) return;
+      saved[k.slice(0, at).trim()] = saved[k];
+      delete saved[k];
+    });
 
     var line = SM.store.get('cardLine');
     if (LINES.indexOf(line) === -1) line = 'elbow';
@@ -109,14 +116,18 @@
       c.card = el.querySelector('.sm-card');
       c.path = el.querySelector('path');
       c.end = el.querySelector('.sm-end');
-      c.card.querySelector('.sm-card-title').textContent = SM.plainText(c.f.label);
+      c.card.querySelector('.sm-card-title').textContent = c.f.label;
+      if (c.f.colour) el.style.setProperty('--card-accent', c.f.colour);
 
-      var notes = (c.f.info || '').replace(/\.\s*<\/span>/g, '</span>').replace(/(\.+\s*)$/, '')
-        .split(';').map(function (s) { return s.trim(); }).filter(function (s) { return SM.plainText(s); });
+      var notes = SM.notes(c.f.info);
       if (notes.length) {
         var ul = document.createElement('ul');
         ul.className = 'sm-card-notes';
-        ul.innerHTML = notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
+        notes.forEach(function (n) {
+          var li = document.createElement('li');
+          li.textContent = n;
+          ul.appendChild(li);
+        });
         c.card.appendChild(ul);
       }
       L.DomEvent.disableClickPropagation(c.card);

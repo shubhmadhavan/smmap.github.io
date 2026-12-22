@@ -6,20 +6,21 @@
   <meta name="description" content="Shubh Madhavan's Map Repository – interactive maps of Indian and world geography, resources and history">
   <meta name="robots" content="index,follow">
   <meta name="author" content="Shubh Madhavan">
-  <meta name="theme-color" content="#151526">
+  <meta name="theme-color" content="#10111f">
   <title>Indian Geography · Shubh Madhavan's Map Repository</title>
 
   <link rel="icon" type="image/png" sizes="48x48" href="favicon/favicon-48x48.png">
   <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
   <link rel="manifest" href="favicon/site.webmanifest">
-  <link rel="stylesheet" href="index_styles.css">
-  <script src="index.js" defer></script>
+  <link rel="preload" href="common/fonts/rozha-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="index_styles.css?v=2">
+  <script src="index.js?v=2" defer></script>
 
   <!-- Low-priority fetch for the map page these cards open -->
   <link rel="prefetch" href="common/leaflet.js" as="script">
-  <link rel="prefetch" href="common/core.js" as="script">
-  <link rel="prefetch" href="common/learn.js" as="script">
-  <link rel="prefetch" href="common/app.css" as="style">
+  <link rel="prefetch" href="common/core.js?v=2" as="script">
+  <link rel="prefetch" href="common/learn.js?v=2" as="script">
+  <link rel="prefetch" href="common/app.css?v=2" as="style">
 </head>
 <body>
   <nav class="hub-nav" aria-label="Sections">
@@ -33,133 +34,67 @@
     </span>
   </nav>
 
-  <h1 class="title-header">Shubh Madhavan's Map Repository</h1>
+  <h1 class="visually-hidden">Indian Geography: Shubh Madhavan's Map Repository</h1>
 
-  <main id="zipper-wrapper">
-    <section class="zipper-section">
-      <h2 class="zipper-row-header">Indian Geography</h2>
+  <main class="sheet" style="--rows: 3">
+    <div class="row">
+      <h2 class="row-name">Water-bodies</h2>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=riv_1" draggable="false">
+        <img src="Map_Images/index/riv_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Rivers</span>
+      </a>
 
-      <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">Water-bodies</h3>
-        <div class="zipper-grid">
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=dm_1" draggable="false">
+        <img src="Map_Images/index/dm_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Reservoirs &amp; Dams</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=riv_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/riv_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Rivers</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=wf_1" draggable="false">
+        <img src="Map_Images/index/wf_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Waterfalls</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=dm_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/dm_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Reservoirs &amp; Dams</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=gl_1" draggable="false">
+        <img src="Map_Images/index/gl_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Glaciers</span>
+      </a>
+    </div>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=wf_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/wf_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Waterfalls</span>
-          </a>
+    <div class="row">
+      <h2 class="row-name">Environment &amp; Conservation</h2>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=np_1" draggable="false">
+        <img src="Map_Images/index/np_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">National Parks</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=gl_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/gl_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Glaciers</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=tr_1" draggable="false">
+        <img src="Map_Images/index/tr_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Tiger Reserves</span>
+      </a>
 
-        </div>
-      </div>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=rs_1" draggable="false">
+        <img src="Map_Images/index/rs_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Ramsar Sites</span>
+      </a>
+    </div>
 
-      <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">Environment &amp; Conservation</h3>
-        <div class="zipper-grid">
+    <div class="row">
+      <h2 class="row-name">Mountains, Passes &amp; Human Geography</h2>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=mt_1" draggable="false">
+        <img src="Map_Images/index/mt_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Mountains</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=np_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/np_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">National Parks</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=mt_2" draggable="false">
+        <img src="Map_Images/index/def.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Passes</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=tr_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/tr_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Tiger Reserves</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=rs_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/rs_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Ramsar Sites</span>
-          </a>
-
-        </div>
-      </div>
-
-      <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">Mountains, Passes &amp; Human Geography</h3>
-        <div class="zipper-grid">
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=mt_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/mt_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Mountains</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=mt_2" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/def.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Passes</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=tribes" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/def.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Tribes</span>
-          </a>
-
-        </div>
-      </div>
-    </section>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=tribes" draggable="false">
+        <img src="Map_Images/index/def.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Tribes</span>
+      </a>
+    </div>
   </main>
 </body>
 </html>

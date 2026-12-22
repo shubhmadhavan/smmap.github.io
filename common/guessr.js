@@ -150,7 +150,7 @@
       if (game.i >= game.order.length) { finish(); return; }
       var en = game.order[game.i];
       round = { en: en, guessed: false };
-      question.textContent = SM.plainText(en.label);
+      question.textContent = en.label;
       find.hidden = false;
       roundEl.textContent = (game.i + 1) + ' / ' + game.order.length;
       setAction('Guess', true);
@@ -209,7 +209,7 @@
         L.polyline([g, m.at], { color: COL, weight: 2.5, dashArray: '6 7', opacity: 0.95, interactive: false, className: 'guessr-line' }).addTo(layers);
       }
       L.marker(m.inside ? g : m.at, { icon: L.divIcon({ className: 'guessr-anchor', iconSize: [0, 0] }), interactive: false, keyboard: false })
-        .bindTooltip(en.key, { permanent: true, direction: 'top', offset: [0, -10], className: 'correct-tooltip guessr-name' })
+        .bindTooltip(SM.labelHtml(en), { permanent: true, direction: 'top', offset: [0, -10], className: 'correct-tooltip guessr-name' })
         .addTo(layers);
 
       // Verdict and combos
@@ -275,7 +275,7 @@
       done.querySelector('.done-score b').textContent = fmt(game.score);
       done.querySelector('.s-avg').textContent = avg < 10 ? 'under 10 km' : '≈ ' + fmt(avg) + ' km';
       if (best) {
-        done.querySelector('.s-best span').textContent = SM.plainText(best.en.label);
+        done.querySelector('.s-best span').textContent = best.en.label;
         done.querySelector('.s-best small').textContent = best.inside ? 'inside' : best.km < 10 ? 'under 10 km' : '≈ ' + fmt(best.km) + ' km';
       }
       done.querySelector('.s-record').textContent = newBest ? fmt(game.score) + ' (new best!)' : fmt(prev);

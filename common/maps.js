@@ -2,12 +2,13 @@
    SM-Map registry + resource loader
    -------------------------------------------------------------------------
    One entry per map:  selection-key: [folder, title, flags]
-   Each folder holds  map_data.js  (const mapData = {...})
+   Each folder holds  map_data.js  (var mapData = [ ["Name", "info", "WKT"], … ])
                  and  location_color.css
    flags: "draft" = not linked from the hub pages yet (skipped by rng.html)
 
    To add a map: create the folder, add one line here, add a card to an
-   index-N.html page. Nothing else needs to change.
+   index-N.html page. Then run  node tools/build_places.js  so the "add a map"
+   window can show and search its places.
    ========================================================================= */
 var SM_MAPS = {
   // Indian Geography
@@ -80,10 +81,28 @@ var SM_MAPS = {
   "1857":               ["Map_History/Map_1857", "Great Revolt of 1857"]
 };
 
+// Raise this after editing data or colours, so returning visitors get the new files
+var SM_VERSION = '2';
+
+/* Load one map's rows. Every map_data.js sets the global `mapData`, so it is
+   read as soon as its script has run. Used for the page's own map and for maps
+   added with the + button. Works from disk too (no fetch). */
+function smLoadData(key) {
+  return new Promise(function (resolve, reject) {
+    var entry = SM_MAPS[key];
+    if (!entry) { reject(new Error('Unknown map: "' + key + '"')); return; }
+    var s = document.createElement('script');
+    s.src = '../' + entry[0] + '/map_data.js?v=' + SM_VERSION;
+    s.onload = function () { resolve(window.mapData); };
+    s.onerror = function () { s.remove(); reject(new Error('Could not load ' + entry[1])); };
+    document.head.appendChild(s);
+  });
+}
+
 /* -------------------------------------------------------------------------
    Loader. Runs synchronously from <head> so the map's colours and data start
    downloading in parallel with Leaflet, before the page has finished parsing.
-   Exposes SM_BOOT = { key, title, world, ready: Promise }.
+   Exposes SM_BOOT = { key, title, world, data, ready: Promise }.
    Pages without a map (e.g. rng.html) set  window.SM_NO_LOAD = true  first.
    ------------------------------------------------------------------------- */
 var SM_BOOT = (function () {
@@ -110,16 +129,10 @@ var SM_BOOT = (function () {
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '../' + entry[0] + '/location_color.css';
+  css.href = '../' + entry[0] + '/location_color.css?v=' + SM_VERSION;
   document.head.appendChild(css);
 
-  boot.ready = new Promise(function (resolve, reject) {
-    var s = document.createElement('script');
-    s.src = '../' + entry[0] + '/map_data.js';
-    s.onload = resolve;
-    s.onerror = function () { reject(new Error('Could not load ' + s.src)); };
-    document.head.appendChild(s);
-  });
+  boot.ready = smLoadData(key).then(function (rows) { boot.data = rows; });
   boot.ready.catch(function () {});
   return boot;
 })();

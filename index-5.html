@@ -6,20 +6,21 @@
   <meta name="description" content="Shubh Madhavan's Map Repository – interactive maps of Indian and world geography, resources and history">
   <meta name="robots" content="index,follow">
   <meta name="author" content="Shubh Madhavan">
-  <meta name="theme-color" content="#151526">
+  <meta name="theme-color" content="#10111f">
   <title>Modern History · Shubh Madhavan's Map Repository</title>
 
   <link rel="icon" type="image/png" sizes="48x48" href="favicon/favicon-48x48.png">
   <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
   <link rel="manifest" href="favicon/site.webmanifest">
-  <link rel="stylesheet" href="index_styles.css">
-  <script src="index.js" defer></script>
+  <link rel="preload" href="common/fonts/rozha-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="index_styles.css?v=2">
+  <script src="index.js?v=2" defer></script>
 
   <!-- Low-priority fetch for the map page these cards open -->
   <link rel="prefetch" href="common/leaflet.js" as="script">
-  <link rel="prefetch" href="common/core.js" as="script">
-  <link rel="prefetch" href="common/learn.js" as="script">
-  <link rel="prefetch" href="common/app.css" as="style">
+  <link rel="prefetch" href="common/core.js?v=2" as="script">
+  <link rel="prefetch" href="common/learn.js?v=2" as="script">
+  <link rel="prefetch" href="common/app.css?v=2" as="style">
 </head>
 <body>
   <nav class="hub-nav" aria-label="Sections">
@@ -33,136 +34,72 @@
     </span>
   </nav>
 
-  <h1 class="title-header">Shubh Madhavan's Map Repository</h1>
+  <h1 class="visually-hidden">Modern History: Shubh Madhavan's Map Repository</h1>
 
-  <main id="zipper-wrapper">
-    <section class="zipper-section">
-      <h2 class="zipper-row-header">Modern History</h2>
+  <main class="sheet" style="--rows: 3">
+    <div class="row">
+      <h2 class="row-name">European Settlements</h2>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Por_1" draggable="false">
+        <img src="Map_Images/index/por_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Portuguese (1500)</span>
+      </a>
 
-      <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">European Settlements</h3>
-        <div class="zipper-grid">
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Dutch_1" draggable="false">
+        <img src="Map_Images/index/dutch_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Dutch (1605)</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Por_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/por_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Portuguese (1500)</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Eng_1" draggable="false">
+        <img src="Map_Images/index/eng_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">English (1612)</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Dutch_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/dutch_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Dutch (1605)</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Dan_1" draggable="false">
+        <img src="Map_Images/index/dan_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Danes (1620)</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Eng_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/eng_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">English (1612)</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Fra_1" draggable="false">
+        <img src="Map_Images/index/fra_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">French (1667)</span>
+      </a>
+    </div>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Dan_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/dan_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Danes (1620)</span>
-          </a>
+    <div class="row">
+      <h2 class="row-name">Revolts</h2>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Civil_Revolts" draggable="false">
+        <img src="Map_Images/index/fra_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Civil Revolts</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Fra_1" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/fra_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">French (1667)</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Peasant_Revolts" draggable="false">
+        <img src="Map_Images/index/fra_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Peasant Revolts</span>
+      </a>
 
-        </div>
-      </div>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Tribal_Revolts" draggable="false">
+        <img src="Map_Images/index/fra_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Tribal Revolts</span>
+      </a>
+    </div>
 
-      <div class="zipper-group">
-        <h3 class="zipper-row-subtitle">Revolts</h3>
-        <div class="zipper-grid">
+    <div class="row">
+      <div class="row-name" aria-hidden="true"></div>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Tribal_Revolts%E2%80%93NER" draggable="false">
+        <img src="Map_Images/index/fra_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Tribal Revolts – NER</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Civil_Revolts" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/fra_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Civil Revolts</span>
-          </a>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=Sepoys" draggable="false">
+        <img src="Map_Images/index/fra_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Sepoy Mutinies (before 1857)</span>
+      </a>
 
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Peasant_Revolts" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/fra_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Peasant Revolts</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Tribal_Revolts" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/fra_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Tribal Revolts</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Tribal_Revolts%E2%80%93NER" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/fra_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Tribal Revolts – NER</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=Sepoys" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/fra_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Sepoy Mutinies (before 1857)</span>
-          </a>
-
-          <a class="zipper-block" href="common/Map_Game_2_dark.html?selection=1857" draggable="false">
-            <div class="zipper">
-              <img class="background-image" src="Map_Images/index/fra_1.png" alt="" loading="lazy" decoding="async" draggable="false">
-              <div class="zipper-left zipper-side"></div>
-              <div class="zipper-right zipper-side"></div>
-              <div class="zipper-handle"></div>
-            </div>
-            <span class="zipper-label">Great Revolt of 1857</span>
-          </a>
-
-        </div>
-      </div>
-    </section>
+      <a class="sec" href="common/Map_Game_2_dark.html?selection=1857" draggable="false">
+        <img src="Map_Images/index/fra_1.png" alt="" decoding="async" draggable="false">
+        <span class="sec-label">Great Revolt of 1857</span>
+      </a>
+    </div>
   </main>
 </body>
 </html>

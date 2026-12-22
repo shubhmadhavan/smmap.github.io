@@ -55,7 +55,7 @@
       var main = parts.reduce(function (a, b) {
         return (b.getLatLngs ? b.getLatLngs().length : 0) > (a.getLatLngs ? a.getLatLngs().length : 0) ? b : a;
       });
-      byKey[en.key] = { parts: parts, main: main };
+      byKey[en.key] = { parts: parts, main: main, label: en.label, html: SM.labelHtml(en) };
     });
 
     var pool = Object.keys(byKey);   // only things that can actually be clicked
@@ -80,7 +80,7 @@
       var key = pick();
       if (key === null) { finished(); return; }
       round = { key: key, answered: false, correct: false, timer: 0, tips: [] };
-      header.textContent = SM.plainText(key.split(/<br\s*\/?>/i)[0]);
+      header.textContent = byKey[key].label;
       advanceText.textContent = 'Skip';
       if (leftCount) {
         var left = noRepeat.checked ? pool.length - shown.size : null;
@@ -96,7 +96,7 @@
     }
 
     function showName(layer, key, cls) {
-      layer.bindTooltip(key, { permanent: true, className: cls }).openTooltip();
+      layer.bindTooltip(byKey[key].html, { permanent: true, className: cls }).openTooltip();
       round.tips.push(layer);
     }
 

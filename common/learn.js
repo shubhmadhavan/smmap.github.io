@@ -27,7 +27,7 @@
     SM.initChrome();
 
     var entries = SM.readEntries();
-    var features = drawFeatures(map, entries);   // index-aligned with entries
+    var features = drawFeatures(map, entries);   // index-aligned with entries; added maps go at the end
     var state = { revealed: false, activeTip: null };
 
     /* ---------------------------------------------------------------------
@@ -36,7 +36,7 @@
 
     // A shown name is drawn as a label (default) or, in card mode, as a card
     var cards = SM.createCards(map, { anchors: anchorsInView, obstacles: cardObstacles });
-    var cardsOn = SM.store.get('cards') === '1';
+    var cardsOn = SM.store.get('cards') !== '0';   // cards unless labels were chosen
 
     function isShown(f) { return !!f.shown; }
 
@@ -82,7 +82,7 @@
       f.paths().forEach(function (el) { if (el) el.classList.toggle('selected-path', show); });
     }
 
-    features.forEach(function (f) {
+    function bindClicks(f) {
       if (!f) return;
       f.clickable.forEach(function (layer) {
         layer.on('click', function (e) {
@@ -92,7 +92,8 @@
           toggleFeature(f);
         });
       });
-    });
+    }
+    features.forEach(bindClicks);
 
     // Touch: a tap that just misses a small point still selects it
     var lastPointer = 'mouse';
@@ -122,22 +123,15 @@
     if (revealBtn) revealBtn.addEventListener('click', toggleReveal);
 
     /* ---------------------------------------------------------------------
-       Info mode (ⓘ / T / Ctrl+I): show the notes inside the labels
+       Info mode (ⓘ in the list / T / Ctrl+I): show the notes on the map
        --------------------------------------------------------------------- */
 
     var infoBtn = document.querySelector('.info-br');
-    var notesFormatted = false;
 
     function setInfo(on) {
-      var notes = document.querySelectorAll('.kl, .nl');
       document.body.classList.toggle('hide-ui', on);
       document.body.classList.toggle('toggle-active', on);
-      if (on && !notesFormatted) {
-        notes.forEach(function (el) { el.innerHTML = el.innerHTML.replace(/;/g, '.<br>'); });
-        notesFormatted = true;
-      }
-      notes.forEach(function (el) { el.classList.toggle('visible-force', on); });
-      if (infoBtn) infoBtn.classList.toggle('active', on);
+      if (infoBtn) infoBtn.setAttribute('aria-pressed', on);
       SM.store.set('ui-active', on ? '1' : '0');
       if (cardsOn) requestAnimationFrame(cards.refresh);
     }
@@ -161,15 +155,24 @@
     function sidebarOpen() { return sidebar.style.display !== 'none'; }
 
     function buildList() {
-      if (items.length) return;
+      if (!items.length) addItems(0);
+    }
+
+    // List items for entries[from] onwards
+    function addItems(from, colour) {
       var frag = document.createDocumentFragment();
-      entries.forEach(function (en, i) {
+      entries.slice(from).forEach(function (en) {
         var li = document.createElement('li');
-        li.textContent = SM.plainText(en.label);
+        li.textContent = en.label;
         li.tabIndex = -1;
         if (en.empty) li.classList.add('empty-item');
-        if (!li.textContent) li.classList.add('blank');
-        li.addEventListener('click', function () { highlight(i); setCurrent(i); });
+        if (!en.label) li.classList.add('blank');
+        if (colour) { li.classList.add('added'); li.style.setProperty('--added', colour); }
+        li.addEventListener('click', function () {
+          var i = items.indexOf(li);
+          highlight(i);
+          setCurrent(i);
+        });
         items.push(li);
         frag.appendChild(li);
       });
@@ -198,8 +201,8 @@
       li.classList.add('focused');
       if (document.activeElement !== search) li.focus({ preventScroll: true });
       li.scrollIntoView({ block: 'nearest' });
-      showPopup(li.textContent, entries[i].info);
-      SM.store.set(INDEX_KEY, i);
+      showPopup(entries[i].label, entries[i].info);
+      if (!entries[i].from) SM.store.set(INDEX_KEY, i);
     }
 
     function visibleItems() {
@@ -219,17 +222,20 @@
       if (popup) { popup.remove(); popup = null; }
     }
 
-    // Notes after <br> in a key, one bullet per ";"
+    // The notes of the current item, one bullet each
     function showPopup(title, info) {
       clearPopup();
-      if (!info) return;
-      info = info.replace(/\.\s*<\/span>/g, '</span>').replace(/(\.+\s*)$/, '');
-      var bullets = info.split(';').map(function (s) { return s.trim(); }).filter(Boolean);
+      var bullets = SM.notes(info);
+      if (!bullets.length) return;
       popup = document.createElement('div');
       popup.className = 'sidebar-popup';
-      popup.innerHTML = '<div class="popup-title"></div><ul class="safe-nl">' +
-        bullets.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>';
+      popup.innerHTML = '<div class="popup-title"></div><ul></ul>';
       popup.firstChild.textContent = title;
+      bullets.forEach(function (text) {
+        var li = document.createElement('li');
+        li.textContent = text;
+        popup.lastChild.appendChild(li);
+      });
       document.body.appendChild(popup);
     }
 
@@ -256,8 +262,11 @@
     if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
 
     // Number of places (not headings) next to the list title
-    var count = sidebar.querySelector('.sidebar-count');
-    if (count) count.textContent = entries.filter(function (en) { return !en.empty; }).length;
+    function showCount() {
+      var count = sidebar.querySelector('.sidebar-count');
+      if (count) count.textContent = entries.filter(function (en) { return !en.empty; }).length;
+    }
+    showCount();
 
     // Filter box
     if (search) {
@@ -265,7 +274,7 @@
         var q = search.value.trim().toLowerCase();
         var first = -1;
         items.forEach(function (li, i) {
-          var hit = !q || (!entries[i].empty && li.textContent.toLowerCase().indexOf(q) !== -1);
+          var hit = !q || (!entries[i].empty && entries[i].label.toLowerCase().indexOf(q) !== -1);
           li.hidden = !hit;
           if (hit && first === -1 && q) first = i;
         });
@@ -286,6 +295,184 @@
       var saved = parseInt(SM.store.get(INDEX_KEY), 10);
       if (saved >= 0 && saved < items.length) setCurrent(saved);
     }
+
+    /* ---------------------------------------------------------------------
+       Right-click (or long-press, or the menu key) on a list entry
+       --------------------------------------------------------------------- */
+
+    var rowMenu = null;
+
+    function closeRowMenu() {
+      if (rowMenu) { rowMenu.remove(); rowMenu = null; }
+    }
+
+    function openRowMenu(li, x, y) {
+      closeRowMenu();
+      var name = entries[items.indexOf(li)].label;
+      rowMenu = document.createElement('div');
+      rowMenu.className = 'row-menu';
+      rowMenu.setAttribute('role', 'menu');
+      [['Search Google', 'https://www.google.com/search?q='],
+       ['Google Images', 'https://www.google.com/search?udm=2&q=']].forEach(function (item) {
+        var a = document.createElement('a');
+        a.setAttribute('role', 'menuitem');
+        a.href = item[1] + encodeURIComponent(name);
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.innerHTML = '<svg class="icon"><use href="#i-search"/></svg><span></span>';
+        a.lastChild.textContent = item[0];
+        a.addEventListener('click', closeRowMenu);
+        rowMenu.appendChild(a);
+      });
+      var head = document.createElement('p');
+      head.textContent = name;
+      rowMenu.prepend(head);
+      document.body.appendChild(rowMenu);
+      var r = rowMenu.getBoundingClientRect();
+      rowMenu.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px';
+      rowMenu.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+      rowMenu.querySelector('a').focus({ focusVisible: false });
+    }
+
+    list.addEventListener('contextmenu', function (e) {
+      var li = e.target.closest('li');
+      if (!li || !items.length || items.indexOf(li) === -1 || li.classList.contains('blank')) return;
+      e.preventDefault();
+      if (rowMenu && touchPress) return;                       // the long-press already opened it
+      var r = li.getBoundingClientRect();
+      openRowMenu(li, e.clientX || r.left + 30, e.clientY || r.bottom);   // menu key: no pointer position
+    });
+
+    // iPhones send no contextmenu event, so time the press
+    var touchPress = 0;
+    list.addEventListener('touchstart', function (e) {
+      var li = e.target.closest('li'), t = e.touches[0];
+      clearTimeout(touchPress);
+      touchPress = 0;
+      if (!li || items.indexOf(li) === -1 || e.touches.length > 1) return;
+      var x = t.clientX, y = t.clientY;
+      touchPress = setTimeout(function () {
+        openRowMenu(li, x, y);
+        list.addEventListener('touchend', function (ev) { ev.preventDefault(); touchPress = 0; }, { once: true, passive: false });
+      }, 550);
+    }, { passive: true });
+    ['touchmove', 'touchend', 'touchcancel'].forEach(function (type) {
+      list.addEventListener(type, function () { clearTimeout(touchPress); if (!rowMenu) touchPress = 0; }, { passive: true });
+    });
+
+    document.addEventListener('pointerdown', function (e) { if (rowMenu && !rowMenu.contains(e.target)) closeRowMenu(); }, true);
+    list.addEventListener('scroll', closeRowMenu);
+    window.addEventListener('blur', closeRowMenu);
+
+    /* ---------------------------------------------------------------------
+       Add another map (+): its places join this map and the end of the list
+       --------------------------------------------------------------------- */
+
+    // Clear on both parchment and sea, and distinct from each other
+    var ADDED_COLOURS = ['#c8402f', '#7a3fb0', '#1f7a4d', '#c2701a', '#b52f7d', '#2458c4'];
+    var added = [];            // { key, title, colour, count }
+    var ADDED_KEY = 'added:' + SM.key;
+
+    function rememberAdded() {
+      try { sessionStorage.setItem(ADDED_KEY, JSON.stringify(added.map(function (a) { return a.key; }))); } catch (e) { /* ignore */ }
+    }
+
+    function addMap(key, quiet) {
+      if (key === SM.key || added.some(function (a) { return a.key === key; })) return Promise.resolve();
+      return smLoadData(key).then(function (rows) {
+        var used = added.map(function (a) { return a.colour; });
+        var layer = {
+          key: key,
+          title: SM_MAPS[key][1],
+          colour: ADDED_COLOURS.filter(function (c) { return used.indexOf(c) === -1; })[0] || ADDED_COLOURS[added.length % ADDED_COLOURS.length]
+        };
+        added.push(layer);
+        buildList();
+
+        // A world map does not fit on the India image
+        var world = key.indexOf('wld') !== -1;
+        if (world && !SM.world) SM.useWorldBase();
+
+        var places = SM.readEntries(rows, key + '/');
+        // most files open with their own title; the heading already says it
+        if (places[0] && places[0].empty && places[0].label.toLowerCase() === layer.title.toLowerCase()) places.shift();
+        var fresh = [{ key: '', label: layer.title, info: '', empty: true, geom: null }].concat(places);
+        fresh.forEach(function (en) { en.from = key; });
+        var start = entries.length;
+        var drawn = drawFeatures(map, fresh, layer.colour);
+        entries.push.apply(entries, fresh);
+        features.push.apply(features, drawn);
+        drawn.forEach(function (f) {
+          bindClicks(f);
+          if (f && f.tip && state.revealed) setShown(f, true);
+        });
+        addItems(start, layer.colour);
+
+        var head = items[start];
+        head.classList.add('added-head');
+        var bin = document.createElement('button');
+        bin.className = 'btn';
+        bin.title = 'Remove ' + layer.title;
+        bin.setAttribute('aria-label', bin.title);
+        bin.innerHTML = '<svg class="icon"><use href="#i-close"/></svg>';
+        bin.addEventListener('click', function (e) { e.stopPropagation(); removeMap(key); });
+        head.appendChild(bin);
+
+        layer.count = fresh.filter(function (en) { return !en.empty; }).length;
+        showCount();
+        rememberAdded();
+        if (quiet) return;
+
+        openSidebar();
+        if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
+        list.scrollTop = head.offsetTop - list.offsetTop;
+        SM.toast(layer.title + ' added: ' + layer.count + ' places');
+
+        // Make sure at least some of the new places are on screen
+        var spots = drawn.filter(Boolean).map(function (f) { return f.anchor(); });
+        if (spots.length && !spots.some(function (p) { return map.getBounds().contains(p); })) map.fitBounds(L.latLngBounds(spots), { padding: [60, 60] });
+        else if (world && !SM.world) map.setView([20, 40], 2.5);
+      }).catch(addFailed);
+    }
+
+    function addFailed(err) {
+      console.error(err);
+      SM.toast('That map could not be loaded. Check your connection and try again.');
+    }
+
+    function removeMap(key) {
+      for (var i = entries.length - 1; i >= 0; i--) {
+        if (entries[i].from !== key) continue;
+        var f = features[i];
+        if (f) {
+          cards.show(f, false);
+          f.clickable.concat(f.layer || []).forEach(function (l) { map.removeLayer(l); });
+        }
+        items[i].remove();
+        entries.splice(i, 1);
+        features.splice(i, 1);
+        items.splice(i, 1);
+      }
+      added = added.filter(function (a) { return a.key !== key; });
+      current = items.findIndex(function (li) { return li.classList.contains('focused'); });
+      clearPopup();
+      showCount();
+      rememberAdded();
+    }
+
+    var importer = SM.createImporter({
+      onPick: function (key) { addMap(key); },
+      isOnMap: function (key) { return key === SM.key || added.some(function (a) { return a.key === key; }); }
+    });
+    var addBtn = sidebar.querySelector('.add-map');
+    if (addBtn) addBtn.addEventListener('click', importer.open);
+
+    // A reload keeps the maps added on this visit
+    try {
+      JSON.parse(sessionStorage.getItem(ADDED_KEY) || '[]').reduce(function (wait, key) {
+        return wait.then(function () { return addMap(key, true); });
+      }, Promise.resolve());
+    } catch (e) { /* storage blocked */ }
 
     /* ---------------------------------------------------------------------
        Full-screen list (⛶ / Esc)
@@ -374,12 +561,14 @@
        --------------------------------------------------------------------- */
 
     var cardsBtn = document.querySelector('.cards-btn');
+    var nameBtns = document.querySelectorAll('[data-names]');
     var lineBtns = document.querySelectorAll('[data-line]');
+    if (cardsBtn) SM.dropUp(cardsBtn, document.querySelector('.cards-pop'));
     var rearrangeBtn = document.querySelector('.rearrange-btn');
 
     function syncCardUi() {
       document.body.classList.toggle('cards-mode', cardsOn);
-      if (cardsBtn) cardsBtn.setAttribute('aria-pressed', cardsOn);
+      nameBtns.forEach(function (b) { b.setAttribute('aria-pressed', (b.getAttribute('data-names') === 'cards') === cardsOn); });
       lineBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-line') === cards.line()); });
     }
 
@@ -400,7 +589,9 @@
       features.forEach(function (f) { if (f && f.tip) render(f); });
     }
 
-    if (cardsBtn) cardsBtn.addEventListener('click', function () { setCards(!cardsOn); });
+    nameBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setCards(b.getAttribute('data-names') === 'cards'); });
+    });
     lineBtns.forEach(function (b) {
       b.addEventListener('click', function () { cards.setLine(b.getAttribute('data-line')); syncCardUi(); });
     });
@@ -429,6 +620,17 @@
 
     SM.onKey(function (e, key) {
       var mod = e.ctrlKey || e.metaKey;
+
+      if (importer.isOpen()) return importer.key(e, key);
+      if (rowMenu) {
+        if (key === 'Escape') { closeRowMenu(); if (items[current]) items[current].focus(); return true; }
+        if (key === 'ArrowDown' || key === 'ArrowUp') {
+          var links = rowMenu.querySelectorAll('a');
+          (document.activeElement === links[0] ? links[1] : links[0]).focus();
+          return true;
+        }
+        return false;
+      }
 
       if (mod && key === 'i') { toggleInfo(); return true; }
       if (mod || e.altKey) return false;
@@ -474,6 +676,7 @@
         case 't':
         case 'i': toggleInfo(); return true;
         case '?': toggleHelp(); return true;
+        case '+': openSidebar(); importer.open(); return true;
         case '/':
           if (e.shiftKey) { toggleHelp(); return true; } // some layouts report Shift+/ as "/"
           openSidebar(); if (search) search.focus(); return true;
@@ -493,8 +696,24 @@
 
      Pass 2 (data order): the clickable point / line layers and the anchors for
      polygon labels, each with a permanent label that starts hidden.
+
+     colour: set for maps added with +. It replaces this map's own colours
+     (see .added in app.css).
      ----------------------------------------------------------------------- */
-  function drawFeatures(map, entries) {
+  function drawFeatures(map, entries, colour) {
+    function look(style) {
+      return colour ? L.extend({}, style, { className: style.className + ' added' }) : style;
+    }
+    function paint(layer) {
+      var el = colour && layer.getElement && layer.getElement();
+      if (el) el.style.setProperty('--added', colour);
+      return layer;
+    }
+    // Some seas and regions are stored as closed lines: tint their inside too
+    function isLoop(pts) {
+      var a = pts[0], b = pts[pts.length - 1];
+      return pts.length > 3 && Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
+    }
     var features = entries.map(function () { return null; });
     var under = [];
 
@@ -502,7 +721,7 @@
       var g = en.geom;
       if (!g) return;
       if (Array.isArray(g)) {
-        var parts = g.map(function (part) { return L.polyline(part.coordinates, OUTLINE_STYLE).addTo(map); });
+        var parts = g.map(function (part) { return paint(L.polyline(part.coordinates, look(OUTLINE_STYLE)).addTo(map)); });
         features[i] = {
           kind: 'area',
           key: en.key, label: en.label, info: en.info,
@@ -510,9 +729,9 @@
           paths: function () { return parts.map(function (p) { return p.getElement(); }); }
         };
       } else if (g.type === 'Point') {
-        under[i] = L.circleMarker(g.coordinates, UNDER_POINT).addTo(map);
+        under[i] = paint(L.circleMarker(g.coordinates, look(UNDER_POINT)).addTo(map));
       } else if (g.type === 'LineString') {
-        under[i] = L.polyline(g.coordinates, UNDER_LINE).addTo(map);
+        under[i] = paint(L.polyline(g.coordinates, look(UNDER_LINE)).addTo(map));
       }
     });
 
@@ -528,18 +747,22 @@
           });
         }
       } else if (g.type === 'Point') {
-        layer = L.circleMarker(g.coordinates, POINT_STYLE);
+        layer = L.circleMarker(g.coordinates, look(POINT_STYLE));
         f = features[i] = { kind: 'point', key: en.key, label: en.label, info: en.info, clickable: [layer, under[i]] };
       } else if (g.type === 'LineString') {
-        layer = L.polyline(g.coordinates, LINE_STYLE);
+        layer = L.polyline(g.coordinates, look(LINE_STYLE));
+        if (colour && isLoop(g.coordinates)) layer.options.className += ' loop';
         f = features[i] = { kind: 'line', key: en.key, label: en.label, info: en.info, clickable: [layer, under[i]] };
       }
       if (!layer) return;
 
-      layer.bindTooltip(en.key, LABEL).addTo(map);
+      layer.bindTooltip(SM.labelHtml(en), LABEL).addTo(map);
+      if (!Array.isArray(g)) paint(layer);
+      f.colour = colour;
       f.layer = layer;
       f.tip = layer.getTooltip().getElement();
       f.tip.style.display = 'none';
+      if (colour) { f.tip.classList.add('added'); f.tip.style.setProperty('--added', colour); }
       if (!f.paths) f.paths = function () { return [layer.getElement()]; };
       // Where a card's leader starts: the point, a river's midpoint, or an area's centre
       f.anchor = function () { return f._anchor || (f._anchor = layer.getLatLng ? layer.getLatLng() : layer.getCenter()); };

@@ -189,7 +189,7 @@
 
     if (boot.world) {
       document.body.classList.add('world-map');
-      map.setView([0, 0], 2);
+      map.setView([0, 0], 2, { animate: false });
       map.setMaxZoom(6.3);
     } else if (isPhone) {
       // Tall phone screens: zoom in towards filling the height, but keep all of India in view
@@ -225,7 +225,34 @@
 
     smoothWheelZoom(map);
     initThemeMenu();
+    if (window.SM_ARRIVE) SM_ARRIVE.settle(pictureOnMap(), 10, boot.world ? '' : 'var(--map-bg)');
     return map;
+  }
+
+  // Where the index pages' picture of this map (Map_Images/sections) lies in the window.
+  // India pictures frame IMAGE_BOUNDS, world pictures are centred on 28 N 12 E.
+  function pictureOnMap() {
+    var W = 800, H = 450, mid, scale;                           // the size they were taken at
+    if (boot.world) {
+      mid = map.project([28, 12], 0);
+      scale = W / 256 * Math.pow(2, 0.02);
+    } else {
+      var a = map.project(IMAGE_BOUNDS[0], 0), b = map.project(IMAGE_BOUNDS[1], 0);
+      mid = a.add(b).divideBy(2);
+      scale = Math.min(W / Math.abs(b.x - a.x), H / Math.abs(b.y - a.y));
+    }
+    var half = L.point(W, H).divideBy(2 * scale);
+    var tl = map.latLngToContainerPoint(map.unproject(mid.subtract(half), 0));
+    var br = map.latLngToContainerPoint(map.unproject(mid.add(half), 0));
+    var box = map.getContainer().getBoundingClientRect();
+    return { x: box.left + tl.x, y: box.top + tl.y, w: br.x - tl.x, h: br.y - tl.y };
+  }
+
+  // The base map is on screen: the picture may go
+  function baseReady() {
+    if (!window.SM_ARRIVE) return;
+    var img = overlay && overlay.getElement();
+    if (img && img.decode) img.decode().then(SM_ARRIVE.done, SM_ARRIVE.done); else SM_ARRIVE.done();
   }
 
   /* ---- Smooth wheel / trackpad zoom --------------------------------------
@@ -298,6 +325,7 @@
         tiles = L.tileLayer(TILES, boot.world
           ? { attribution: '&copy; CARTO' }
           : { attribution: '&copy; CARTO', maxNativeZoom: 6, maxZoom: 12 });
+        tiles.once('load', baseReady);
       }
       if (!map.hasLayer(tiles)) tiles.addTo(map);
       document.documentElement.removeAttribute('data-theme'); // the interface keeps its night colours
@@ -309,6 +337,7 @@
       if (!overlay) {
         overlay = L.imageOverlay(activeTheme().image, IMAGE_BOUNDS, { pane: 'basePane' }).addTo(map);
         overlay.on('load', function () { map.invalidateSize(); });
+        overlay.once('load', baseReady);
       }
       applyTheme(activeTheme());
     }

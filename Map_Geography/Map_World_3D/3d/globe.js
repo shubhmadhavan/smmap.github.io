@@ -342,5 +342,7 @@ am5.ready(function () {
   paint();
   addEventListener('resize', drawSky);
   chart.appear(900, 100);
+  SM_ARRIVE.settle(null, 0);
+  setTimeout(SM_ARRIVE.done, 1900);            // once it has turned to India
   setTimeout(function () { home(); if (!touch) hide(1000); }, 700);
 });

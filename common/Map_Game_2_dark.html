@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#14152a">
+  <meta name="theme-color" content="#10111f">
   <title>SM-Map</title>
 
   <link rel="icon" type="image/png" sizes="48x48" href="../favicon/favicon-48x48.png">
@@ -12,15 +12,19 @@
 
   <link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="app.css?v=3">
+  <link rel="stylesheet" href="app.css?v=4">
+
+  <!-- the index page fades into this one -->
+  <script src="arrive.js?v=1"></script>
 
   <!-- maps.js picks the map from ?selection= and starts loading its data + colours -->
   <script src="maps.js?v=2"></script>
   <script src="leaflet.js" defer></script>
-  <script src="core.js?v=3" defer></script>
-  <script src="cards.js?v=2" defer></script>
+  <script src="core.js?v=4" defer></script>
+  <script src="cards.js?v=3" defer></script>
   <script src="import.js?v=2" defer></script>
-  <script src="learn.js?v=3" defer></script>
+  <script src="colour.js?v=1" defer></script>
+  <script src="learn.js?v=4" defer></script>
 </head>
 <body class="learn">
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -39,6 +43,7 @@
     <symbol id="i-line-elbow" viewBox="0 0 24 24"><circle cx="5" cy="18.5" r="1.7" fill="currentColor"/><path d="M5.8 17.2 10 6.5h4"/><rect x="14" y="4" width="6.5" height="5" rx="1.2"/></symbol>
     <symbol id="i-line-curve" viewBox="0 0 24 24"><circle cx="5" cy="18.5" r="1.7" fill="currentColor"/><path d="M5.6 16.9C6.5 10 9 6.6 14 6.5"/><rect x="14" y="4" width="6.5" height="5" rx="1.2"/></symbol>
     <symbol id="i-rearrange" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-4.9M19 12a7 7 0 0 1-12 4.9"/><path d="M17.5 3.5v4h-4M6.5 20.5v-4h4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.8C10 5.3 7.4 4.8 4 5v12.6c3.4-.2 6 .3 8 1.8 2-1.5 4.6-2 8-1.8V5c-3.4-.2-6 .3-8 1.8zM12 6.8v12.6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="5.6"/><path d="M15 15l4.5 4.5"/></symbol>
   </svg>
 
@@ -142,7 +147,7 @@
         <tr><td><kbd>F4</kbd></td><td>Open or close the list</td></tr>
         <tr><td><kbd>/</kbd></td><td>Filter the list</td></tr>
         <tr><td><kbd>+</kbd></td><td>Add another map to this one</td></tr>
-        <tr><td>Right-click a list entry</td><td>Search for it on Google</td></tr>
+        <tr><td>Right-click a list entry</td><td>Look it up on Google or Wikipedia</td></tr>
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd></td><td>Move through the list and highlight on the map</td></tr>
         <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Pan (<kbd>Shift</kbd> + <kbd>A</kbd> / <kbd>D</kbd> is faster)</td></tr>
         <tr><td><kbd>F</kbd> <kbd>G</kbd></td><td>Zoom in / out (also <kbd>Shift</kbd> + <kbd>W</kbd> / <kbd>S</kbd>)</td></tr>

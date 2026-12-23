@@ -55,14 +55,57 @@
     sec.insertBefore(key, sec.querySelector('.sec-label'));
   });
 
+  // Opened from the home page: its picture fades into this page once the sections have theirs
+  if (window.SM_ARRIVE) {
+    Promise.all(secs.map(function (sec) {
+      var img = sec.querySelector('img');
+      return img.decode ? img.decode().catch(function () {}) : null;
+    })).then(SM_ARRIVE.done);
+  }
+
   /* ---- Opening a section ------------------------------------------------- */
+
+  // Hands the opened section's picture to the next page, which starts from it (common/arrive.js)
+  function leave(sec) {
+    var note = { at: Date.now() };
+    if (sec) {
+      var img = sec.querySelector('img'), look = getComputedStyle(img);
+      img.style.transform = look.transform;                     // hold still while the page changes
+      img.style.transition = 'none';
+      var b = img.getBoundingClientRect(), s = sec.getBoundingClientRect(), at = look.objectPosition.split(' ').map(parseFloat);
+      var scale = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight);
+      var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+      note.src = img.currentSrc || img.src;
+      try {                                                     // the picture itself, so that it is there at once
+        var c = document.createElement('canvas'), pen = c.getContext('2d');
+        c.width = c.height = 1;
+        pen.drawImage(img, 0, 0, 1, 1);
+        note.mean = 'rgb(' + Array.prototype.slice.call(pen.getImageData(0, 0, 1, 1).data, 0, 3).join(',') + ')';
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        pen.drawImage(img, 0, 0);
+        note.src = c.toDataURL('image/jpeg', 0.85);
+      } catch (e) { /* opened from disk: the file is used */ }
+      note.picture = { x: b.left + (b.width - w) * at[0] / 100, y: b.top + (b.height - h) * at[1] / 100, w: w, h: h };
+      note.clip = [s.top, innerWidth - s.right, innerHeight - s.bottom, s.left];
+      note.tint = getComputedStyle(sec, '::before').backgroundColor;
+      note.duotone = getComputedStyle(sec, '::before').opacity;
+      note.shade = getComputedStyle(sec.querySelector('.sec-shade')).opacity;
+      if (!w) note = { at: note.at };
+    }
+    try { sessionStorage.setItem('arrive', JSON.stringify(note)); } catch (e) { /* the map just opens */ }
+  }
 
   function open(sec) {
     if (sheet.classList.contains('going')) return;
     sec.classList.add('open');
     sec.parentNode.classList.add('open');
     sheet.classList.add('going');
-    setTimeout(function () { location.href = sec.href; }, GLIDE);
+    document.body.classList.add('going-on');
+    setTimeout(function () {
+      leave(sec);
+      location.href = sec.href;
+    }, GLIDE + 40);
   }
 
   sheet.addEventListener('click', function (e) {
@@ -75,6 +118,8 @@
   // Back button: close up again
   window.addEventListener('pageshow', function () {
     sheet.classList.remove('going');
+    document.body.classList.remove('going-on', 'gone');
+    secs.forEach(function (sec) { sec.querySelector('img').removeAttribute('style'); });
     closeSearch();
     document.querySelectorAll('.open, .picked').forEach(function (el) { el.classList.remove('open', 'picked'); });
   });
@@ -171,7 +216,7 @@
   finder.setAttribute('role', 'search');
   finder.innerHTML =
     '<div class="finder-bar">' +
-      '<button class="finder-btn" type="button" aria-label="Search maps and places" title="Search: just start typing">' +
+      '<button class="finder-btn" type="button" tabindex="-1" aria-hidden="true" title="Search: just start typing">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>' +
       '<input class="finder-input" type="text" placeholder="Search maps and places" role="combobox" aria-label="Search maps and places" ' +
         'aria-expanded="false" aria-controls="finder-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">' +
@@ -282,7 +327,9 @@
   function go(item) {
     var here = secs.filter(function (s) { return s.getAttribute('href') === item.href; })[0];
     closeSearch();
-    if (here) open(here); else location.href = item.href;       // on this page: open its section
+    if (here) { open(here); return; }                           // on this page: open its section
+    document.body.classList.add('gone');                        // a page from elsewhere: through the dark
+    setTimeout(function () { leave(); location.href = item.href; }, 260);
   }
 
   function openSearch() {
@@ -300,9 +347,8 @@
     input.blur();
   }
 
-  finder.querySelector('.finder-btn').addEventListener('click', function () {
-    if (finder.classList.contains('on')) closeSearch(); else openSearch();
-  });
+  finder.querySelector('.finder-btn').addEventListener('click', openSearch);
+  input.addEventListener('focus', function () { finder.classList.add('on'); });
   input.addEventListener('input', search);
   input.addEventListener('keydown', function (e) {
     if (e.isComposing) return;

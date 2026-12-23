@@ -325,14 +325,14 @@
       rowMenu = document.createElement('div');
       rowMenu.className = 'row-menu';
       rowMenu.setAttribute('role', 'menu');
-      [['Search Google', 'https://www.google.com/search?q='],
-       ['Google Images', 'https://www.google.com/search?udm=2&q=']].forEach(function (item) {
+      [['Search Google', 'https://www.google.com/search?q=', 'i-search'],
+       ['Wikipedia', 'https://en.wikipedia.org/w/index.php?search=', 'i-book']].forEach(function (item) {
         var a = document.createElement('a');
         a.setAttribute('role', 'menuitem');
         a.href = item[1] + encodeURIComponent(name);
         a.target = '_blank';
         a.rel = 'noopener';
-        a.innerHTML = '<svg class="icon"><use href="#i-search"/></svg><span></span>';
+        a.innerHTML = '<svg class="icon"><use href="#' + item[2] + '"/></svg><span></span>';
         a.lastChild.textContent = item[0];
         a.addEventListener('click', closeRowMenu);
         rowMenu.appendChild(a);
@@ -381,23 +381,77 @@
        Add another map (+): its places join this map and the end of the list
        --------------------------------------------------------------------- */
 
-    // Clear on both parchment and sea, and distinct from each other
-    var ADDED_COLOURS = ['#c8402f', '#7a3fb0', '#1f7a4d', '#c2701a', '#b52f7d', '#2458c4'];
+    // Clear on both parchment and sea, and distinct from each other. A new map
+    // gets the one that differs most from the colours already on the map; the
+    // round button next to its name changes it (colour.js).
+    var ADDED_COLOURS = ['#c8402f', '#7a3fb0', '#1f7a4d', '#d0790f', '#c2307f', '#2458c4', '#0f8c96'];
     var added = [];            // { key, title, colour, count }
     var ADDED_KEY = 'added:' + SM.key;
 
     function rememberAdded() {
-      try { sessionStorage.setItem(ADDED_KEY, JSON.stringify(added.map(function (a) { return a.key; }))); } catch (e) { /* ignore */ }
+      try { sessionStorage.setItem(ADDED_KEY, JSON.stringify(added.map(function (a) { return [a.key, a.colour]; }))); } catch (e) { /* ignore */ }
     }
 
-    function addMap(key, quiet) {
+    function rgb(colour) {
+      if (colour[0] === '#') return [1, 3, 5].map(function (i) { return parseInt(colour.slice(i, i + 2), 16); });
+      return (colour.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    }
+
+    // How different two colours look (weighted RGB, "redmean")
+    function apart(a, b) {
+      var r = (a[0] + b[0]) / 2, d = a.map(function (v, i) { return v - b[i]; });
+      return Math.sqrt((2 + r / 256) * d[0] * d[0] + 4 * d[1] * d[1] + (2 + (255 - r) / 256) * d[2] * d[2]);
+    }
+
+    function freeColour() {
+      var seen = {}, total = 0;
+      features.forEach(function (f, i) {                        // this map's own colours, by how often they occur
+        if (!f || entries[i].from) return;
+        var el = f.paths()[0], look = el && getComputedStyle(el);
+        var c = look && (f.kind === 'point' ? look.fill : look.stroke);
+        if (!/^rgb/.test(c)) return;
+        seen[c] = (seen[c] || 0) + 1;
+        total++;
+      });
+      var taken = Object.keys(seen).filter(function (c) { return seen[c] > total * 0.1; }).map(rgb)
+        .concat(added.map(function (a) { return rgb(a.colour); }));
+      var best = ADDED_COLOURS[0], most = -1;
+      ADDED_COLOURS.forEach(function (c) {
+        var d = Math.min.apply(0, taken.map(function (t) { return apart(rgb(c), t); }).concat(999));
+        if (d > most) { most = d; best = c; }
+      });
+      return best;
+    }
+
+    // Label text that can be read on that colour
+    function textOn(colour) {
+      var c = rgb(colour);
+      return (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000 > 165 ? '#10111f' : '#ffffff';
+    }
+
+    function recolour(layer, colour) {
+      layer.colour = colour;
+      entries.forEach(function (en, i) {
+        if (en.from !== layer.key) return;
+        items[i].style.setProperty('--added', colour);
+        var f = features[i];
+        if (!f) return;
+        f.colour = colour;
+        f.clickable.forEach(function (l) { var el = l.getElement && l.getElement(); if (el) el.style.setProperty('--added', colour); });
+        f.tip.style.setProperty('--added', colour);
+        f.tip.style.setProperty('--on-added', textOn(colour));
+        cards.recolour(f);
+      });
+      rememberAdded();
+    }
+
+    function addMap(key, quiet, colour) {
       if (key === SM.key || added.some(function (a) { return a.key === key; })) return Promise.resolve();
       return smLoadData(key).then(function (rows) {
-        var used = added.map(function (a) { return a.colour; });
         var layer = {
           key: key,
           title: SM_MAPS[key][1],
-          colour: ADDED_COLOURS.filter(function (c) { return used.indexOf(c) === -1; })[0] || ADDED_COLOURS[added.length % ADDED_COLOURS.length]
+          colour: colour || freeColour()
         };
         added.push(layer);
         buildList();
@@ -423,6 +477,16 @@
 
         var head = items[start];
         head.classList.add('added-head');
+        var dot = document.createElement('button');
+        dot.className = 'btn added-colour';
+        dot.title = 'Change the colour of ' + layer.title;
+        dot.setAttribute('aria-label', dot.title);
+        dot.setAttribute('aria-haspopup', 'dialog');
+        dot.addEventListener('click', function (e) {
+          e.stopPropagation();
+          SM.pickColour(dot, layer.colour, layer.title, function (c) { recolour(layer, c); });
+        });
+        head.appendChild(dot);
         var bin = document.createElement('button');
         bin.className = 'btn';
         bin.title = 'Remove ' + layer.title;
@@ -431,6 +495,7 @@
         bin.addEventListener('click', function (e) { e.stopPropagation(); removeMap(key); });
         head.appendChild(bin);
 
+        recolour(layer, layer.colour);
         layer.count = fresh.filter(function (en) { return !en.empty; }).length;
         showCount();
         rememberAdded();
@@ -454,6 +519,7 @@
     }
 
     function removeMap(key) {
+      SM.closeColour();
       for (var i = entries.length - 1; i >= 0; i--) {
         if (entries[i].from !== key) continue;
         var f = features[i];
@@ -482,8 +548,8 @@
 
     // A reload keeps the maps added on this visit
     try {
-      JSON.parse(sessionStorage.getItem(ADDED_KEY) || '[]').reduce(function (wait, key) {
-        return wait.then(function () { return addMap(key, true); });
+      JSON.parse(sessionStorage.getItem(ADDED_KEY) || '[]').reduce(function (wait, saved) {
+        return wait.then(function () { return addMap(saved[0], true, saved[1]); });
       }, Promise.resolve());
     } catch (e) { /* storage blocked */ }
 

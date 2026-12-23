@@ -311,6 +311,11 @@
 
     /* ---- Public API ---- */
     return {
+      // f.colour has changed
+      recolour: function (f) {
+        var c = cards.get(f);
+        if (c && c.el) c.el.style.setProperty('--card-accent', f.colour);
+      },
       show: function (f, on) {
         var c = cards.get(f);
         if (on) {

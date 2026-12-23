@@ -40,6 +40,7 @@
   --brass: #d2a54b;
   --title: "Rozha One", Georgia, serif;
   --ui: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --find: 17rem;             /* the search box at rest */
   --glide: 0.7s cubic-bezier(0.45, 0, 0.15, 1);     /* a section opening after a click */
   --fade: 0.55s ease;                               /* every colour change */
   --seam: clamp(6px, 0.7vw, 11px);
@@ -191,6 +192,10 @@ body {
   font: 400 1.18rem/1.4rem var(--title);
 }
 
+.sheet:not(.home) .sec-key, .sheet:not(.home) .sec-label { padding: 0.32rem 0.55rem 0.26rem; }
+.sheet:not(.home) .sec-key { min-width: 1.7rem; margin-right: 2px; font-size: 0.8rem; line-height: 1.15rem; }
+.sheet:not(.home) .sec-label { font-size: 0.95rem; line-height: 1.15rem; }
+
 .sec + .sec { padding-left: calc(var(--seam) + 0.6rem); }
 
 /* Group name at the left end of a row */
@@ -230,7 +235,12 @@ body {
 .sheet.going .sec:not(.open) { padding-inline: 0; }
 .sheet.going :is(.row.open, .sec.open) { flex-grow: 1; }
 .sheet.going .row-name { width: 0; }
-.sheet.going .sec:not(.open) :is(.sec-key, .sec-label) { opacity: 0; }
+.sheet.going :is(.sec-key, .sec-label) { opacity: 0; }
+.sheet.going .open :is(.sec-key, .sec-label) { transition: color var(--fade), background-color var(--fade), opacity 0.4s 0.15s; }
+.sheet.going .sec.open::after, .sheet.going .row.open::before { opacity: 0; transition: opacity 0.5s; }
+.hub-nav, .finder, .site-home { transition: opacity 0.45s, width 0.25s ease; }
+.going-on :is(.hub-nav, .finder, .site-home) { opacity: 0; }
+body.gone { opacity: 0; transition: opacity 0.25s; }
 .row-name { transition: width var(--glide); }
 
 /* ---------- Site name (home) ---------- */
@@ -259,6 +269,7 @@ body {
   height: 2.9rem;
   display: flex;
   justify-content: space-between;
+  padding: 0 2.9rem 0 var(--find);     /* the search box and the home button */
   background: var(--ink);
   font-size: 0.95rem;
   line-height: 1.2;
@@ -279,13 +290,14 @@ body {
 .hub-nav a:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
 .hub-nav a[aria-current="page"] { color: var(--ink); background: var(--brass); }
 
-/* ---------- Search: a button at the top left that opens into a box ---------- */
+/* ---------- Search: always open at the top left, wider while in use ---------- */
 
 .finder {
   position: fixed;
   z-index: 40;
   top: 0;
   left: 0;
+  width: var(--find);
   max-width: 100vw;
   color: var(--paper);
   background: var(--ink);
@@ -303,11 +315,8 @@ body {
   color: inherit;
   background: none;
   border: 0;
-  cursor: pointer;
-  transition: color 0.25s, background-color 0.25s;
+  cursor: text;
 }
-.finder:not(.on) .finder-btn:hover { color: var(--ink); background: var(--paper); }
-.finder-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
 .finder-btn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .finder-input {
@@ -322,7 +331,7 @@ body {
   font: 400 1.05rem/1.4 var(--ui);
 }
 .finder-input::placeholder { color: inherit; opacity: 0.6; }
-.finder:not(.on) .finder-input { width: 0; flex: none; padding: 0; visibility: hidden; }
+.finder:not(.on):hover .finder-input::placeholder { opacity: 0.85; }
 
 .finder-list {
   max-height: min(27rem, calc(100dvh - 4.5rem));
@@ -352,25 +361,54 @@ body {
 .finder-list [aria-selected="true"] .finder-note { opacity: 0.85; }
 .finder-none { margin: 0; padding: 0.8rem 1rem; border-top: 2px solid var(--brass); overflow-wrap: anywhere; }
 
-.hub-nav { padding-left: 2.9rem; }
+/* ---------- Home of all the sites: top right ---------- */
 
-/* ---------- Medium widths ---------- */
+.site-home {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  width: 2.9rem;
+  height: 2.9rem;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--paper) 62%, var(--ink));
+  background: var(--ink);
+}
+.site-home svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.site-home:hover { color: var(--paper); }
+.site-home:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
 
+/* While the picture of the page before is on its way (common/arrive.js) */
+.arriving body { visibility: hidden; }
+
+/* ---------- Medium widths: the links get a line of their own ---------- */
+
+@media (max-width: 1160px) {
+  .sheet:not(.home) { --bar: 5.8rem; }
+  .hub-nav { top: 2.9rem; padding: 0; }
+  body::before { content: ""; position: absolute; z-index: 19; inset: 0 0 auto; height: 2.9rem; background: var(--ink); }
+}
 @media (max-width: 1000px) {
   .hub-nav { font-size: 0.86rem; }
   .hub-nav a { padding-inline: 0.65rem; }
-  .sec-label { font-size: 1.05rem; }
-  .sec-key { font-size: 0.92rem; min-width: 2rem; }
+  .home .sec-label { font-size: 1.05rem; }
+  .home .sec-key { font-size: 0.92rem; min-width: 2rem; }
 }
 
 /* ---------- Phones: bands and pairs, scrolling ---------- */
 
 @media (max-width: 700px) {
-  .sheet { height: auto; min-height: 100dvh; margin-top: 0; overflow: visible; }
-
-  .hub-nav { position: sticky; top: 0; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; font-size: 0.95rem; }
-  .hub-nav::-webkit-scrollbar { display: none; }
+  body { padding-top: 2.9rem; }
+  body::before { position: fixed; }
+  .finder { width: calc(100vw - 2.9rem); }
+  .finder.on { width: 100vw; }
   .finder-input { font-size: 16px; }
+
+  .sheet, .sheet:not(.home) { height: auto; min-height: calc(100dvh - 2.9rem); margin-top: 0; overflow: visible; }
+
+  .hub-nav { position: sticky; top: 2.9rem; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; font-size: 0.95rem; }
+  .hub-nav::-webkit-scrollbar { display: none; }
   .hub-nav a { flex: none; padding-inline: 0.9rem; }
 
   .row { flex: none; flex-wrap: wrap; }
@@ -390,14 +428,16 @@ body {
   }
 
   /* home: five full-width bands */
-  .sheet.home { height: 100dvh; min-height: 34rem; }
+  .sheet.home { height: calc(100dvh - 2.9rem); min-height: 34rem; }
   .sheet.home .row { flex: 3 1 0; flex-direction: column; flex-wrap: nowrap; }
   .sheet.home .row + .row { flex-grow: 2; }
   .sheet.home .sec { flex: 1 1 0; height: auto; width: 100%; }
   .sheet.home .sec-label { font-size: 1.35rem; }
   .sheet.home .sec img { object-position: 54% 14%; }
-  .site-name { position: static; order: -1; background: none; text-align: center; padding: 0.9rem 1rem 0.7rem; }
+  .site-name { position: static; order: -1; background: none; text-align: center; padding: 0.5rem 1rem 0.55rem; }
 
   .sheet.going .sec { flex-grow: 1; }
-  .sheet.going .sec:not(.open) { opacity: 0.35; padding-inline: 0.55rem; transition: opacity 0.4s; }
+  .sheet.going .sec:not(.open), .sheet.going .row-name { opacity: 0; transition: opacity 0.55s; }
+  .sheet.going .sec:not(.open) { padding-inline: 0.55rem; }
+  .sheet.going .row-name { width: 100%; }
 }

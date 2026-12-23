@@ -30,19 +30,28 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Titles, as on the index pages (SIL Open Font License, see fonts/RozhaOne-OFL.txt) */
+@font-face {
+  font-family: "Rozha One";
+  font-display: swap;
+  src: url("fonts/rozha-one-latin.woff2") format("woff2");
+}
+
 /* ---------- Tokens ---------- */
 
 :root {
   --ui: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; /* map labels */
 
-  --ink: #14152a;            /* page / frame */
-  --panel: #1c1d35;          /* night panel */
+  --title: "Rozha One", Georgia, serif;
+
+  --ink: #10111f;            /* page / frame: the index pages' night */
+  --panel: #10111f;          /* panels */
   --text: #ece3cf;           /* parchment */
   --muted: #a39d8b;          /* faded parchment */
   --accent: #d2a54b;         /* brass */
   --on-accent: #1d1607;
-  --line: rgba(210, 165, 75, 0.22);
+  --line: rgba(236, 227, 207, 0.17);
   --hover: rgba(236, 227, 207, 0.07);
   --selected: rgba(210, 165, 75, 0.15);
   --good: #2f8f9d;           /* sea */
@@ -733,7 +742,7 @@ body:not(.cards-mode) .card-options { display: none; }
 #map :is(.polygon_leaflet, .loop).leaflet-interactive.added { fill: var(--added) !important; fill-opacity: 0.14 !important; }
 #map .leaflet-interactive.added:hover { stroke-width: 4px !important; }
 #map :is(.polygon_leaflet, .loop).leaflet-interactive.added.selected-path { fill-opacity: 0.32 !important; }
-.leaflet-tooltip.reveal-all-tooltip.added { color: #ffffff !important; background-color: var(--added) !important; }
+.leaflet-tooltip.reveal-all-tooltip.added { color: var(--on-added, #ffffff) !important; background-color: var(--added) !important; }
 
 /* ---------- Index (sidebar) ---------- */
 
@@ -880,6 +889,73 @@ body:not(.cards-mode) .card-options { display: none; }
 }
 .added-head .btn { width: 30px; height: 30px; }
 .added-head .icon { width: 15px; height: 15px; }
+.added-head .added-colour { margin-left: auto; margin-right: -4px; opacity: 1; }
+.added-colour::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--added);
+  box-shadow: 0 0 0 1.5px var(--panel), 0 0 0 2.5px var(--muted);
+}
+.added-colour:is(:hover, [aria-expanded="true"])::before { box-shadow: 0 0 0 1.5px var(--panel), 0 0 0 3.5px var(--text); }
+
+/* Colour picker of an added map (colour.js) */
+.colour-pop {
+  position: fixed;
+  z-index: 1700;
+  width: 236px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.colour-field {
+  position: relative;
+  height: 150px;
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+.colour-field i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.colour-hue {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 12px 0;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+}
+.colour-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 22px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.6); border-radius: 2px; }
+.colour-hue::-moz-range-thumb { width: 7px; height: 20px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.6); border-radius: 2px; }
+.colour-row { display: flex; gap: 8px; }
+.colour-now { flex: none; width: 34px; height: 34px; }
+.colour-text {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  font: 13.5px var(--ui);
+  color: var(--text);
+  background: var(--hover);
+  border: 1px solid var(--line);
+  outline: 0;
+}
+.colour-text:focus { border-color: var(--accent); }
+.colour-text.wrong { border-color: var(--bad); }
 
 /* Right-click menu of a list entry */
 .row-menu {
@@ -1325,6 +1401,20 @@ body.full-list-active .rail-bottom { display: none; }
 @media (pointer: coarse) {
   .dpad, .dpad-sep { display: none; }
 }
+
+/* ---------- Night interface (Standard, Grey and the tile maps): the look of the
+   index pages. Square slabs, Rozha One titles, brass for what is on. ---------- */
+
+:root:not([data-theme]) :is(.plate, .rail, .sidebar, .sidebar-popup, .drop-pop, .question, .quiz-bar, .done-card, .help-card, .row-menu, .colour-pop, .toast, .search, .seg, .btn, .arrow-btn, .mode-switch a, .drop-pop button, .row-menu a, .map-data-list li, .add-option) { border-radius: 0; }
+:root:not([data-theme]) :is(.map-title, .sidebar-title, .popup-title, .added-head, .help-card h2) { font-family: var(--title); font-weight: 400; letter-spacing: 0; }
+:root:not([data-theme]) .mode-switch a[aria-current="page"] { color: var(--ink); background: var(--accent); }
+:root:not([data-theme]) .mode-switch a:not([aria-current]):hover,
+:root:not([data-theme]) .btn:not(.added-colour):hover { color: var(--ink); background: var(--text); }
+:root:not([data-theme]) .map-data-list li.highlighted { color: var(--ink); background: var(--accent); }
+:root:not([data-theme]) .map-data-list li.highlighted::before { background: var(--ink); }
+
+/* While the index page's picture is on its way (arrive.js) */
+.arriving body { visibility: hidden; }
 
 /* Reduce Motion: no pop-in movement. Short fades and colour changes stay. */
 @media (prefers-reduced-motion: reduce) {

@@ -29,7 +29,7 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
  - **↑ / ↓** move through the list, **Enter** highlight the item on the map
  - **R** reveal all names, **T** (or **Ctrl + I**) show the notes on the map
  - **C** switch names between cards and labels, **Shift + C** change the card lines
- - **+** add another map to this one, right-click a list entry to search it on Google
+ - **+** add another map to this one, its round button changes its colour, right-click a list entry for Google or Wikipedia
  - **W A S D** pan, **F / G** zoom in / out, **Z** change label size
  - **Ctrl + 1 / 2 / 3** Grey / Green / Beige map, **Ctrl + 4** back to the default
  - **B** switch between the India image and the tile map
@@ -77,6 +77,8 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
 | `common/Map_Game_dark.html` + `quiz.js` | Quiz mode |
 | `common/maps.js` | List of every map (selection key → folder, title) |
 | `common/core.js` | Shared: Leaflet map, base image, WKT parsing, theme menu, fading toolbars, shortcuts |
+| `common/arrive.js` | The index page's picture sliding onto the map and fading into it |
+| `common/colour.js` | Colour picker for maps added with + |
 | `common/import.js`, `common/places.js` | "Add another map" window, and the names it and the index search look through (made by `tools/build_places.js`) |
 | `Map_Geography/Map_World_3D/3d/globe.js` | The 3D globe and its themes |
 | `common/app.css` | Layout and the three interface colour sets (standard, green, beige); each map's own colours live in its `location_color.css` |

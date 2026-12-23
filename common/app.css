@@ -673,7 +673,7 @@ body:not(.cards-mode) .card-options { display: none; }
 .chrome-away .rail {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.7s ease-out;
+  transition: opacity 0.4s ease-out;
 }
 
 /* Touch screens: what remains in the corner */
@@ -717,11 +717,6 @@ body:not(.cards-mode) .card-options { display: none; }
   transition: opacity 0.35s, transform 0.35s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-/* ---------- Halftone (halftone.js) ---------- */
-
-.halftone { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
-.halftone-plain { background: radial-gradient(circle at 50% 50%, rgba(8, 12, 30, 0.3) 28%, transparent 34%) 0 0 / 6px 6px; }
 
 /* ---------- Places from maps added with + ---------- */
 

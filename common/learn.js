@@ -296,6 +296,19 @@
       if (saved >= 0 && saved < items.length) setCurrent(saved);
     }
 
+    // Opened from the search on the index pages: ?selection=…&place=Name
+    (function () {
+      var wanted = new URLSearchParams(location.search).get('place');
+      if (!wanted) return;
+      var i = entries.findIndex(function (en) { return !en.empty && en.label === wanted.trim(); });
+      if (i === -1) return;
+      if (window.innerWidth > 900) openSidebar(); else buildList();
+      highlight(i);
+      setCurrent(i);
+      var at = features[i] && features[i].anchor();
+      if (at && !map.getBounds().pad(-0.2).contains(at)) map.panTo(at);
+    })();
+
     /* ---------------------------------------------------------------------
        Right-click (or long-press, or the menu key) on a list entry
        --------------------------------------------------------------------- */

@@ -43,12 +43,11 @@
   // India map styles: base image + interface colours (html[data-theme], see app.css).
   // Ctrl/Alt/Cmd + 1-4 picks one. The ids are the localStorage values used since the
   // first version, so saved choices carry over ("default" is stored as nothing).
-  // tones: brightness of the sea and of the land, for the halftone.
   var THEMES = [
-    { id: 'default',    key: '4', name: 'Standard', note: 'Parchment land, teal sea', icon: 2, image: DEFAULT_IMAGE, ui: 'default', tones: [0.41, 0.84] },
-    { id: 'isToggled3', key: '1', name: 'Grey',     note: 'Relief with rivers',       icon: 3, image: '../Map_Images/India_OS_Grey.jpg',  ui: 'default', tones: [0.39, 0.83] },
-    { id: 'isToggled4', key: '2', name: 'Green',    note: 'Physical greens',          icon: 4, image: '../Map_Images/India_OS_Green.jpg', ui: 'green', tones: [0.42, 0.90] },
-    { id: 'isToggled1', key: '3', name: 'Beige',    note: 'Old paper',                icon: 1, image: '../Map_Images/India_OS_baige.jpg', ui: 'beige', tones: [0.52, 0.85] }
+    { id: 'default',    key: '4', name: 'Standard', note: 'Parchment land, teal sea', icon: 2, image: DEFAULT_IMAGE, ui: 'default' },
+    { id: 'isToggled3', key: '1', name: 'Grey',     note: 'Relief with rivers',       icon: 3, image: '../Map_Images/India_OS_Grey.jpg',  ui: 'default' },
+    { id: 'isToggled4', key: '2', name: 'Green',    note: 'Physical greens',          icon: 4, image: '../Map_Images/India_OS_Green.jpg', ui: 'green' },
+    { id: 'isToggled1', key: '3', name: 'Beige',    note: 'Old paper',                icon: 1, image: '../Map_Images/India_OS_baige.jpg', ui: 'beige' }
   ];
 
   var FONT = { min: 9, max: 17, fallback: 10 };
@@ -180,8 +179,7 @@
 
   /* ---- Map -------------------------------------------------------------- */
 
-  var map = null, overlay = null, tiles = null, halftone = null;
-  var halftoneOn = store.get('halftone') !== '0';
+  var map = null, overlay = null, tiles = null;
   var tileMode = boot.world || store.get('baseMap') === 'tiles';
 
   function createMap() {
@@ -200,11 +198,9 @@
       var z = Math.min(fill, india);
       if (z > map.getZoom()) map.setView([22, 82.7], z, { animate: false });
     }
-    map.createPane('basePane').style.zIndex = 150;  // the India image, under tiles, dots and places
+    map.createPane('basePane').style.zIndex = 150;  // the India image, under tiles and places
     buildTileFilters();
-    if (window.SMHalftone) halftone = window.SMHalftone(map, { draw: drawBase });
     setBase(tileMode, false);
-    setHalftone(halftoneOn);
 
     // Keep Leaflet's size in sync when late CSS / mobile bars / rotation resize the container
     var pending = 0;
@@ -302,7 +298,6 @@
         tiles = L.tileLayer(TILES, boot.world
           ? { attribution: '&copy; CARTO' }
           : { attribution: '&copy; CARTO', maxNativeZoom: 6, maxZoom: 12 });
-        tiles.on('tileload', function () { if (halftone) halftone.refresh(); });
       }
       if (!map.hasLayer(tiles)) tiles.addTo(map);
       document.documentElement.removeAttribute('data-theme'); // the interface keeps its night colours
@@ -313,84 +308,13 @@
       document.body.classList.remove('tiles-classic', 'tiles-themed');
       if (!overlay) {
         overlay = L.imageOverlay(activeTheme().image, IMAGE_BOUNDS, { pane: 'basePane' }).addTo(map);
-        overlay.on('load', function () { map.invalidateSize(); shrinkImage(); });
+        overlay.on('load', function () { map.invalidateSize(); });
       }
       applyTheme(activeTheme());
     }
   }
 
   function toggleBase() { if (!boot.world) setBase(!tileMode); }
-
-  /* ---- Halftone ---------------------------------------------------------- */
-
-  // The India images are 7680 px wide; the dots only need a quarter of that
-  var baseCopy = null;
-  function shrinkImage() {
-    var img = overlay && overlay.getElement();
-    if (!img || !img.naturalWidth) return;
-    var c = document.createElement('canvas');
-    c.width = 1920;
-    c.height = Math.round(1920 * img.naturalHeight / img.naturalWidth);
-    var g = c.getContext('2d');
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(img, 0, 0, c.width, c.height);
-    baseCopy = c;
-    if (halftone) halftone.refresh();
-  }
-
-  // Paint what is in view, in container pixels, for the halftone to read
-  function drawBase(g) {
-    if (!tileMode) {
-      if (!baseCopy) return false;
-      var a = map.latLngToContainerPoint([IMAGE_BOUNDS[1][0], IMAGE_BOUNDS[0][1]]);
-      var b = map.latLngToContainerPoint([IMAGE_BOUNDS[0][0], IMAGE_BOUNDS[1][1]]);
-      g.drawImage(baseCopy, a.x, a.y, b.x - a.x, b.y - a.y);
-      return true;
-    }
-    var offset = map.getPixelOrigin().subtract(map._getMapPanePos()), any = false;
-    Object.keys(tiles._tiles).map(function (k) { return tiles._tiles[k]; })
-      .sort(function (p, q) { return p.coords.z - q.coords.z; })
-      .forEach(function (t) {
-        if (!t.el.complete || !t.el.naturalWidth) return;
-        var s = 256 * map.getZoomScale(map.getZoom(), t.coords.z);
-        g.drawImage(t.el, t.coords.x * s - offset.x, t.coords.y * s - offset.y, s + 0.5, s + 0.5);
-        any = true;
-      });
-    return any;
-  }
-
-  var luminance = function (rgb) { return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]; };
-
-  // Which tones count as dark and light, and the colour of the dots, for the map on screen
-  function halftoneLook() {
-    if (!tileMode) {
-      var th = activeTheme();
-      return { lo: th.tones[0], hi: th.tones[1], ink: [0.03, 0.05, 0.12], strength: 0.42 };
-    }
-    var key = tileThemeKey(), t = TILE_THEMES[key];
-    if (!t.pal) {                                    // classic / original: the tiles' own two tones
-      var classic = key === 'classic';
-      var f = function (v) { return classic ? (v * 0.68 - 0.5) * 1.9 + 0.5 : v; };
-      return { smooth: true, lo: f(0.84), hi: f(0.98), lut: f, ink: [0.06, 0.09, 0.16], strength: classic ? 0.36 : 0.22 };
-    }
-    var stops = tileStops(t.pal), land = luminance(hexRGB(t.pal[0])), water = luminance(hexRGB(t.pal[1]));
-    var lut = function (v) { return luminance(stops(v)); };
-    if (Math.max(land, water) < 0.36) {              // night themes: glowing dots on the land
-      return { lo: water, hi: land + (land - water) * 0.6, lut: lut, light: true, ink: hexRGB(t.pal[3]), strength: 0.34 };
-    }
-    var ink = hexRGB(t.pal[3]);
-    if (luminance(ink) > 0.6) ink = hexRGB('#071a3a');   // blueprint: its labels are white, print in deep blue
-    return { smooth: true, lo: Math.min(land, water), hi: Math.max(land, water), lut: lut, ink: ink, strength: 0.42 };
-  }
-
-  function setHalftone(show, save) {
-    halftoneOn = show;
-    if (save) store.set('halftone', show ? '1' : '0');
-    document.body.classList.toggle('halftone-on', show);
-    if (halftone) { if (map) halftone.look(halftoneLook()); halftone.set(show); }
-    var sw = document.querySelector('.theme-pop [role="switch"]');
-    if (sw) sw.setAttribute('aria-checked', show);
-  }
 
   /* ---- Tile themes ------------------------------------------------------- */
 
@@ -453,7 +377,6 @@
       document.body.classList.toggle('tiles-classic', key === 'classic');
       document.body.classList.toggle('tiles-themed', key !== 'classic');
       map.getPane('tilePane').style.filter = t.pal ? 'url(#tf-' + key + ')' : '';
-      if (halftone) halftone.look(halftoneLook());
       syncThemeMenu();
     }
   }
@@ -472,8 +395,7 @@
     if (tileMode) return;
     if (theme.ui === 'default') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', theme.ui);
-    if (overlay && overlay._url !== theme.image) { baseCopy = null; overlay.setUrl(theme.image); }
-    if (halftone) halftone.look(halftoneLook());
+    if (overlay && overlay._url !== theme.image) overlay.setUrl(theme.image);
     syncThemeMenu();
   }
 
@@ -507,8 +429,7 @@
       return option('data-tile-theme', key, '<i class="tile-swatch" style="background:' + swatch(t) + '"></i>', t);
     }).join('');
 
-    pop.innerHTML = '<div class="pop-scroll">' + india + world + '</div>' +
-      '<button class="pop-switch" role="switch" aria-checked="' + halftoneOn + '"><span>Halftone dots</span><i class="switch"></i></button>';
+    pop.innerHTML = '<div class="pop-scroll">' + india + world + '</div>';
 
     pop.addEventListener('click', function (e) {
       var b = e.target.closest('button');
@@ -516,8 +437,7 @@
       if (b.hasAttribute('data-theme-id')) {
         var id = b.getAttribute('data-theme-id');
         pickIndia(THEMES.filter(function (t) { return t.id === id; })[0]);
-      } else if (b.hasAttribute('data-tile-theme')) pickTile(b.getAttribute('data-tile-theme'));
-      else setHalftone(!halftoneOn, true);
+      } else pickTile(b.getAttribute('data-tile-theme'));
     });
     dropUp(btn, pop);
     syncThemeMenu();
@@ -562,7 +482,7 @@
       pop.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
       openPop = { btn: btn, pop: pop };
-      var on = pop.querySelector('[aria-checked="true"]:not([role="switch"]), [aria-pressed="true"]') || pop.querySelector('button');
+      var on = pop.querySelector('[aria-checked="true"], [aria-pressed="true"]') || pop.querySelector('button');
       if (on) on.focus({ focusVisible: false });
       if (on) on.scrollIntoView({ block: 'nearest' });
       chromeActivity();
@@ -588,11 +508,12 @@
      A second after the map is ready the title and toolbars fade out. They ease
      back in when the mouse is over the left or right fifth of the window (on
      small windows also near the top and bottom), while a menu is open, or when
-     a control is reached with Tab.
+     a control is reached with Tab. With the sidebar open, the right side only
+     counts above the sidebar, so reading the list leaves the toolbars away.
      Touch screens: tap an empty bit of map, or the small button in the corner.
      ----------------------------------------------------------------------- */
 
-  var EDGE = 0.2, chromeTimer = 0, chromeReady = false;
+  var EDGE = 0.2, HIDE_AFTER = 250, chromeTimer = 0, chromeReady = false;
   var touch = window.matchMedia('(pointer: coarse)').matches;
 
   function showChrome() {
@@ -619,7 +540,12 @@
   function inEdge(e) {
     var w = window.innerWidth, h = window.innerHeight;
     var side = Math.max(w * EDGE, 110);
-    if (e.clientX < side || e.clientX > w - side) return true;
+    if (e.clientX < side) return true;
+    var bar = document.getElementById('sidebar');
+    var box = bar && bar.getBoundingClientRect();               // all zero while closed
+    if (box && box.width) {
+      if (e.clientX > Math.min(w - side, box.left)) return e.clientY < box.top;
+    } else if (e.clientX > w - side) return true;
     return w < 900 && (e.clientY < 80 || e.clientY > h - 80);
   }
 
@@ -655,10 +581,10 @@
         else if (!document.body.classList.contains('chrome-away')) {
           var focused = document.activeElement;                 // a used button should not hold the toolbars open
           if (!openPop && focused && focused.closest(overChrome)) focused.blur();
-          hideChrome(500);
+          hideChrome(HIDE_AFTER);
         }
       });
-      document.documentElement.addEventListener('pointerleave', function () { hideChrome(500); });
+      document.documentElement.addEventListener('pointerleave', function () { hideChrome(HIDE_AFTER); });
     }
     document.addEventListener('focusin', function (e) {
       if (e.target.closest(overChrome) && e.target.matches(':focus-visible')) showChrome();

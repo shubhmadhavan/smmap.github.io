@@ -14,7 +14,7 @@ am5.ready(function () {
   };
 
   /* ---- Themes -------------------------------------------------------------
-     land: country colours. main: tints the sky, the ocean and the dots.
+     land: country colours. main: tints the sky and the ocean.
      Optional: sea [centre, rim], pick (selected country), pattern.
      ----------------------------------------------------------------------- */
   var THEMES = [
@@ -32,7 +32,7 @@ am5.ready(function () {
   ];
 
   var theme = THEMES.filter(function (t) { return t.id === store.get('theme'); })[0] || THEMES[0];
-  var dark = store.get('dark') !== '0', dots = store.get('dots') !== '0', satellite = false, picked = null;
+  var dark = store.get('dark') !== '0', satellite = false, picked = null;
   var oceanOpacity = 1, gridOpacity = 0.14, pickColour = null;
 
   /* ---- Colours -------------------------------------------------------------- */
@@ -192,7 +192,7 @@ am5.ready(function () {
     grid.mapLines.each(function (l) { l.setAll({ stroke: c, strokeOpacity: gridOpacity }); });
   }
 
-  /* ---- Sky: a halftone glow around the globe, and stars at night ------------ */
+  /* ---- Sky: a soft glow around the globe, and stars at night ------------ */
 
   function drawSky() {
     var canvas = $('sky'), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -220,24 +220,6 @@ am5.ready(function () {
         g.fill();
       }
     }
-    if (!dots) return;
-
-    // Rows of dots that shrink with distance from the globe
-    var step = 11;
-    g.fillStyle = night ? mix(NIGHT, theme.main, 0.72) : mix(PAPER, theme.main, 0.55);
-    g.beginPath();
-    for (var y = 0, row = 0; y < h + step; y += step / 2, row++) {
-      for (var x = row % 2 ? step / 2 : 0; x < w + step; x += step) {
-        var d = Math.hypot(x - cx, y - cy);
-        if (d < r - 4) continue;
-        var t = 1 - (d - r) / (far - r) * 1.25;
-        if (t <= 0.04) continue;
-        var rad = 4.3 * Math.pow(t, 1.5);
-        g.moveTo(x + rad, y);
-        g.arc(x, y, rad, 0, 7);
-      }
-    }
-    g.fill();
   }
 
   /* ---- Menu ------------------------------------------------------------------- */
@@ -258,7 +240,6 @@ am5.ready(function () {
     });
     $('opt-dark').setAttribute('aria-checked', dark);
     $('opt-sat').setAttribute('aria-checked', satellite);
-    $('opt-dots').setAttribute('aria-checked', dots);
     $('opt-selected').value = pickColour || theme.pick;
   }
 
@@ -287,7 +268,6 @@ am5.ready(function () {
     if (b) setTheme(THEMES.filter(function (t) { return t.id === b.getAttribute('data-theme-id'); })[0]);
   });
   $('opt-dark').addEventListener('click', function () { dark = !dark; store.set('dark', dark ? '1' : '0'); paint(); });
-  $('opt-dots').addEventListener('click', function () { dots = !dots; store.set('dots', dots ? '1' : '0'); drawSky(); syncMenu(); });
   $('opt-sat').addEventListener('click', function () { setSatellite(!satellite); });
   $('opt-selected').addEventListener('input', function (e) { pickColour = e.target.value; if (picked) paintOne(picked); });
   $('opt-ocean').addEventListener('input', function (e) {
@@ -350,7 +330,7 @@ am5.ready(function () {
       if (e.clientX < side || e.clientX > innerWidth - side || e.target.closest('.plate, .rail')) show();
       else if (!document.body.classList.contains('chrome-away')) {
         if (pop.hidden && document.activeElement.closest('.plate, .rail')) document.activeElement.blur();
-        hide(500);
+        hide(250);
       }
     });
     document.addEventListener('focusin', function (e) { if (e.target.closest('.plate, .rail') && e.target.matches(':focus-visible')) show(); });

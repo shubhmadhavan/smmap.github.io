@@ -1,17 +1,16 @@
 /* =========================================================================
    SM-Map navigator pages (index.html and index-1 … index-5)
 
-   - Prints each section's image as a one-ink halftone
+   - Cuts the torn seams between sections and gives each one its tint and number
    - Keyboard: 1–9 (or two digits quickly) opens a section, arrow keys move,
-     Enter opens, letters find a section by name, Shift + 1–5 switches page,
-     Esc goes back to all maps
+     Enter opens, Shift + 1–5 switches page, Esc goes back to all maps
+   - Search: start typing (or press /) to find any map or place
    ========================================================================= */
 (function () {
   'use strict';
 
   var sheet = document.querySelector('.sheet');
   var secs = Array.prototype.slice.call(document.querySelectorAll('.sec'));
-  var INK = [16, 17, 31];
   var GLIDE = 700;
 
   /* ---- Seams ------------------------------------------------------------ */
@@ -41,123 +40,25 @@
     row.querySelectorAll('.sec').forEach(function (sec, c) {
       sec.dataset.ink = sheet.classList.contains('home') ? r * 3 + c : (c + r * 2) % 5;
       sec.style.setProperty('--tear', tear(seeded(r * 131 + c * 17 + 5), true));
-      sec.style.setProperty('--tilt', ((r + c) % 2 ? 1.3 : -1.6) + 'deg');
-      sec.style.setProperty('--type', (100 / row.querySelectorAll('.sec').length * 0.088 + 0.35).toFixed(2) + 'vw');
     });
   });
 
   secs.forEach(function (sec, i) {
+    var shade = document.createElement('span');
+    shade.className = 'sec-shade';
+    sec.insertBefore(shade, sec.querySelector('.sec-label'));
+
     var key = document.createElement('span');
     key.className = 'sec-key';
     key.setAttribute('aria-hidden', 'true');
     key.textContent = i + 1;
-    sec.appendChild(key);
-  });
-
-  // Slabs hug their text: a wrapped title otherwise keeps the full line width
-  function hugLabels() {
-    secs.forEach(function (sec) {
-      var label = sec.querySelector('.sec-label');
-      label.style.width = '';
-      var range = document.createRange(), css = getComputedStyle(label);
-      range.selectNodeContents(label);
-      if (range.getClientRects().length < 2) return;
-      label.style.width = Math.ceil(range.getBoundingClientRect().width / (sec.matches(':hover') ? 1.06 : 1) +
-        parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)) + 1 + 'px';
-    });
-  }
-  if (document.fonts && document.fonts.load) document.fonts.load('20px "Rozha One"').then(hugLabels, hugLabels);
-  else hugLabels();
-
-  /* ---- Halftone --------------------------------------------------------- */
-
-  // Clustered dots on a 45° screen: the darker the picture, the bigger the dot
-  function print(sec) {
-    var img = sec.querySelector('img');
-    if (!img || !img.complete || !img.naturalWidth) return;
-    var n = sec.parentNode.querySelectorAll('.sec').length;
-    var w = Math.round(Math.max(sec.offsetWidth, sheet.clientWidth / n) * 1.5);
-    var h = Math.round(sec.offsetHeight * 1.3);
-    w = Math.min(w, sheet.clientWidth);
-    if (!w || !h) return;
-
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var W = Math.round(w * dpr), H = Math.round(h * dpr);
-    var canvas = sec.querySelector('canvas') || document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    var g = canvas.getContext('2d', { willReadFrequently: true });
-
-    // cover, keeping India / the middle of the world in view
-    var s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-    var iw = img.naturalWidth * s, ih = img.naturalHeight * s;
-    g.drawImage(img, (W - iw) / 2, (H - ih) * 0.42, iw, ih);
-
-    var data;
-    try { data = g.getImageData(0, 0, W, H); }
-    catch (e) { return; }                       // opened from disk: the CSS version stays
-    var px = data.data, N = W * H, lum = new Float32Array(N), hist = new Uint32Array(256), i;
-    for (i = 0; i < N; i++) {
-      var v = 0.3 * px[i * 4] + 0.59 * px[i * 4 + 1] + 0.11 * px[i * 4 + 2];
-      lum[i] = v;
-      hist[v | 0]++;
-    }
-    // stretch the tones so pale and dark pictures print alike
-    var lo = 0, hi = 255, seen = 0;
-    while (lo < 250 && (seen += hist[lo]) < N * 0.02) lo++;
-    seen = 0;
-    while (hi > lo + 20 && (seen += hist[hi]) < N * 0.02) hi--;
-
-    var tint = getComputedStyle(sec).getPropertyValue('--tint').trim();
-    tint = [1, 3, 5].map(function (k) { return parseInt(tint.slice(k, k + 2), 16); });
-
-    var f = Math.PI * 2 / (6.4 * dpr) * Math.SQRT1_2, soft = 1 / (0.34 / dpr + 0.12);
-    var cosA = new Float32Array(W + H), cosB = new Float32Array(W + H);
-    for (i = 0; i < W + H; i++) { cosA[i] = Math.cos(i * f); cosB[i] = Math.cos((i - H) * f); }
-    for (var y = 0, p = 0; y < H; y++) {
-      for (var x = 0; x < W; x++, p++) {
-        var t = (lum[p] - lo) / (hi - lo);
-        t = t < 0 ? 0 : t > 1 ? 1 : t;
-        var screen = 0.5 + 0.25 * (cosA[x + y] + cosB[x - y + H]);
-        var dot = (t * 1.12 - 0.02 - screen) * soft + 0.5;
-        dot = dot < 0 ? 0 : dot > 1 ? 1 : dot;
-        var m = dot * 0.72 + t * 0.28, q = p * 4;     // mostly dots, a little plain tone
-        px[q] = INK[0] + (tint[0] - INK[0]) * m;
-        px[q + 1] = INK[1] + (tint[1] - INK[1]) * m;
-        px[q + 2] = INK[2] + (tint[2] - INK[2]) * m;
-      }
-    }
-    g.putImageData(data, 0, 0);
-    if (!canvas.parentNode) sec.insertBefore(canvas, img.nextSibling);
-    requestAnimationFrame(function () { sec.classList.add('printed'); });
-  }
-
-  secs.forEach(function (sec) {
-    var img = sec.querySelector('img');
-    if (!img) return;
-    if (img.complete) print(sec); else img.addEventListener('load', function () { print(sec); });
-  });
-
-  var resizeTimer = 0, lastW = innerWidth, lastH = innerHeight;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () {
-      // phone toolbars sliding in and out are not worth a reprint
-      if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 130) return;
-      lastW = innerWidth; lastH = innerHeight;
-      secs.forEach(print);
-      hugLabels();
-    }, 250);
+    sec.insertBefore(key, sec.querySelector('.sec-label'));
   });
 
   /* ---- Opening a section ------------------------------------------------- */
 
   function open(sec) {
     if (sheet.classList.contains('going')) return;
-    var c = sec.querySelector('canvas');
-    if (c) sec.style.setProperty('--fill', Math.max(sheet.clientWidth / c.offsetWidth, innerHeight / c.offsetHeight, 1.15).toFixed(3));
     sec.classList.add('open');
     sec.parentNode.classList.add('open');
     sheet.classList.add('going');
@@ -174,19 +75,20 @@
   // Back button: close up again
   window.addEventListener('pageshow', function () {
     sheet.classList.remove('going');
+    closeSearch();
     document.querySelectorAll('.open, .picked').forEach(function (el) { el.classList.remove('open', 'picked'); });
   });
 
   // Phones: scroll the section links so the current one is in view
   var here = document.querySelector('.hub-sections [aria-current]');
   var strip = document.querySelector('.hub-nav');
-  if (here && strip) strip.scrollLeft = Math.max(0, here.offsetLeft - 40);
+  if (here && strip) strip.scrollLeft = Math.max(0, here.offsetLeft - 80);
 
   /* ---- Keyboard ---------------------------------------------------------- */
 
   var pages = Array.prototype.slice.call(document.querySelectorAll('.hub-sections a'));
   pages.forEach(function (a, i) { a.title = 'Shift + ' + (i + 1); });
-  var digits = '', digitTimer = 0, query = '', queryTimer = 0;
+  var digits = '', digitTimer = 0;
 
   function pick(sec) {
     secs.forEach(function (s) { s.classList.toggle('picked', s === sec); });
@@ -218,14 +120,8 @@
     (best || from).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  function find() {
-    pick(query ? secs.filter(function (s) {
-      return s.querySelector('.sec-label').textContent.toLowerCase().indexOf(query) !== -1;
-    })[0] : null);
-  }
-
   document.addEventListener('keydown', function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || finder.contains(e.target)) return;
 
     var digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
     if (e.shiftKey && digit) {                                  // Shift + 1–5: another page
@@ -255,18 +151,184 @@
       return;
     }
     if (e.key === 'Escape') {
-      if (query || document.querySelector('.sec.picked')) { query = ''; pick(null); return; }
+      if (document.querySelector('.sec.picked')) { pick(null); return; }
       if (pages.length) location.href = 'index.html';
       return;
     }
-    if (e.key === 'Backspace' && query) { e.preventDefault(); query = query.slice(0, -1); find(); return; }
+    if (e.key === '/') { e.preventDefault(); openSearch(); return; }
+    // Any letter starts a search: the box takes focus now, so the letter lands in it
+    if (e.key.length === 1 && e.key !== ' ' || e.key === 'Process') openSearch();
+  });
 
-    if (e.key.length === 1 && (query || e.key !== ' ')) {      // type a name to find it
-      if (e.key === ' ') e.preventDefault();
-      query += e.key.toLowerCase();
-      clearTimeout(queryTimer);
-      queryTimer = setTimeout(function () { query = ''; }, 1500);
-      find();
+  /* ---- Search ------------------------------------------------------------
+     Finds pages, maps and the places on them. The names come from
+     common/places.js (made by tools/build_places.js).
+     ------------------------------------------------------------------------ */
+
+  var MOST = 30;                                                // results shown at once
+  var finder = document.createElement('div');
+  finder.className = 'finder';
+  finder.setAttribute('role', 'search');
+  finder.innerHTML =
+    '<div class="finder-bar">' +
+      '<button class="finder-btn" type="button" aria-label="Search maps and places" title="Search: just start typing">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>' +
+      '<input class="finder-input" type="text" placeholder="Search maps and places" role="combobox" aria-label="Search maps and places" ' +
+        'aria-expanded="false" aria-controls="finder-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">' +
+    '</div>' +
+    '<ul class="finder-list" id="finder-list" role="listbox" aria-label="Results" hidden></ul>' +
+    '<p class="finder-none" role="status" hidden></p>';
+  document.body.prepend(finder);
+
+  var input = finder.querySelector('.finder-input');
+  var results = finder.querySelector('.finder-list');
+  var none = finder.querySelector('.finder-none');
+  var index = null, hits = [], active = -1;
+
+  // Lower case, without accents or punctuation
+  function plain(text) {
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+
+  function buildIndex() {
+    index = [];
+    var byKey = {};
+    window.SM_SECTIONS.forEach(function (s) {
+      var key = /[?&]selection=([^&]+)/.exec(s[1]);
+      if (key) byKey[decodeURIComponent(key[1])] = s;
+      index.push({ name: s[0], note: s[3] || 'All its maps', href: s[1], text: plain(s[0]), more: plain(s[2] + ' ' + s[3]), rank: 0 });
+    });
+    Object.keys(window.SM_PLACES).forEach(function (key) {
+      var s = byKey[key];
+      if (!s) return;
+      window.SM_PLACES[key].forEach(function (name) {
+        index.push({ name: name, note: s[0], href: s[1] + '&place=' + encodeURIComponent(name), text: plain(name), more: plain(s[0]), rank: 0.5 });
+      });
+    });
+  }
+
+  var loading = false;
+  function loadNames() {
+    if (index || loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = 'common/places.js?v=3';
+    s.onload = function () { buildIndex(); if (input.value) search(); };
+    s.onerror = function () { loading = false; s.remove(); };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') loadNames(); else window.addEventListener('load', loadNames);
+
+  // Lower is better, -1 is no match. Every word typed has to be there.
+  function score(item, q, words) {
+    var all = ' ' + item.text + ' ' + item.more;
+    var inName = true;
+    for (var i = 0; i < words.length; i++) {
+      if (all.indexOf(words[i]) === -1) return -1;
+      if (item.text.indexOf(words[i]) === -1) inName = false;
     }
+    if (item.text === q) return item.rank;
+    if (item.text.indexOf(q) === 0) return 1 + item.rank;
+    if ((' ' + item.text).indexOf(' ' + q) !== -1) return 2 + item.rank;
+    return (inName ? 3 : 4) + item.rank;
+  }
+
+  function search() {
+    var q = plain(input.value);
+    hits = [];
+    if (q && index) {
+      var words = q.split(' ');
+      index.forEach(function (item, i) {
+        var s = score(item, q, words);
+        if (s !== -1) hits.push({ item: item, score: s, i: i });
+      });
+      hits.sort(function (a, b) { return a.score - b.score || a.i - b.i; });
+      hits = hits.slice(0, MOST).map(function (h) { return h.item; });
+    }
+    results.textContent = '';
+    hits.forEach(function (item, i) {
+      var li = document.createElement('li');
+      li.id = 'finder-' + i;
+      li.setAttribute('role', 'option');
+      var a = document.createElement('a');
+      a.href = item.href;
+      a.tabIndex = -1;
+      a.draggable = false;
+      a.className = item.rank ? 'place' : 'map';
+      a.innerHTML = '<span class="finder-name"></span><span class="finder-note"></span>';
+      a.firstChild.textContent = item.name;
+      a.lastChild.textContent = item.note;
+      li.appendChild(a);
+      results.appendChild(li);
+    });
+    results.hidden = !hits.length;
+    results.scrollTop = 0;
+    none.hidden = !(q && index && !hits.length);
+    none.textContent = none.hidden ? '' : 'No map or place called “' + input.value.trim() + '”';
+    input.setAttribute('aria-expanded', String(!!hits.length));
+    choose(hits.length ? 0 : -1);
+  }
+
+  function choose(i, still) {
+    if (results.children[active]) results.children[active].removeAttribute('aria-selected');
+    active = i;
+    var li = results.children[i];
+    if (!li) { input.removeAttribute('aria-activedescendant'); return; }
+    li.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', li.id);
+    if (!still) li.scrollIntoView({ block: 'nearest' });
+  }
+
+  function go(item) {
+    var here = secs.filter(function (s) { return s.getAttribute('href') === item.href; })[0];
+    closeSearch();
+    if (here) open(here); else location.href = item.href;       // on this page: open its section
+  }
+
+  function openSearch() {
+    if (sheet.classList.contains('going')) return;
+    loadNames();
+    pick(null);
+    finder.classList.add('on');
+    input.focus();
+  }
+
+  function closeSearch() {
+    finder.classList.remove('on');
+    input.value = '';
+    search();
+    input.blur();
+  }
+
+  finder.querySelector('.finder-btn').addEventListener('click', function () {
+    if (finder.classList.contains('on')) closeSearch(); else openSearch();
+  });
+  input.addEventListener('input', search);
+  input.addEventListener('keydown', function (e) {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (hits.length) choose((active + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (hits[active]) go(hits[active]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSearch();
+    } else if (e.key === 'Tab') closeSearch();
+  });
+  results.addEventListener('mousemove', function (e) {
+    var li = e.target.closest('li');
+    if (li) choose(Array.prototype.indexOf.call(results.children, li), true);
+  });
+  results.addEventListener('mousedown', function (e) { if (!e.button) e.preventDefault(); });   // the box keeps the focus
+  results.addEventListener('click', function (e) {
+    var li = e.target.closest('li');
+    if (!li || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(hits[Array.prototype.indexOf.call(results.children, li)]);
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (finder.classList.contains('on') && !finder.contains(e.target)) closeSearch();
   });
 })();

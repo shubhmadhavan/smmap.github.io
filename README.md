@@ -38,7 +38,8 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
 
 ### On the navigator pages
  - **1–9** (or two digits quickly) open a section, **arrow keys** move, **Enter** opens
- - Type a name to find a section, **Shift + 1–5** switch page, **Esc** all maps
+ - Start typing (or press **/**) to search every map and place: **↑ / ↓** choose, **Enter** or a click opens. A place opens its map with that place shown
+ - **Shift + 1–5** switch page, **Esc** all maps
 
 ## Quiz Mode
  - Use the **Learn / Quiz** switch under the map title (top left) to change mode for the same map
@@ -60,30 +61,30 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
 3. Add a section to one of the `index-N.html` pages:
    ```html
    <a class="sec" href="common/Map_Game_2_dark.html?selection=lakes" draggable="false">
-     <img src="Map_Images/index/lakes.png" alt="" decoding="async" draggable="false">
+     <img src="Map_Images/sections/lakes.jpg" alt="" decoding="async" draggable="false">
      <span class="sec-label">Lakes</span>
    </a>
    ```
-4. Run `node tools/build_places.js` so the "Add another map" window can show and search its places.
+   Pictures are 1400 × 788 screenshots of the whole map area, so Kashmir stays in view.
+4. Run `node tools/build_places.js` so the search on the index pages and the "Add another map" window know the map and its places. If you do, raise the `?v=` after `common/places.js` in `index.js`.
 5. After changing existing data or colours, raise `SM_VERSION` in `common/maps.js` (and the `?v=` on a changed script or stylesheet) so returning visitors get the new files.
 
 ## Project layout
 | Path | What it is |
 | --- | --- |
-| `index.html`, `index-1…5.html` | Navigator pages (`index.js` = halftone pictures, keyboard; `index_styles.css`) |
+| `index.html`, `index-1…5.html` | Navigator pages (`index.js` = seams, keyboard and search; `index_styles.css`: colours, tint strength and map size are the variables at the top) |
 | `common/Map_Game_2_dark.html` + `learn.js` | Learn mode |
 | `common/Map_Game_dark.html` + `quiz.js` | Quiz mode |
 | `common/maps.js` | List of every map (selection key → folder, title) |
 | `common/core.js` | Shared: Leaflet map, base image, WKT parsing, theme menu, fading toolbars, shortcuts |
-| `common/halftone.js` | The dots over the base map (can be turned off in the theme menu) |
-| `common/import.js`, `common/places.js` | "Add another map" window and the place names it searches (made by `tools/build_places.js`) |
+| `common/import.js`, `common/places.js` | "Add another map" window, and the names it and the index search look through (made by `tools/build_places.js`) |
 | `Map_Geography/Map_World_3D/3d/globe.js` | The 3D globe and its themes |
 | `common/app.css` | Layout and the three interface colour sets (standard, green, beige); each map's own colours live in its `location_color.css` |
 | `tools/optimize_images.py` | Optional: shrinks the base-map JPEGs (same dimensions, so plotting is unchanged) |
 
 ## Themes
 <div style="overflow: hidden;">
-  <p>India map: Standard, Grey, Green, Beige. Tile map: 11 themes. All with optional halftone dots.</p> 
+  <p>India map: Standard, Grey, Green, Beige. Tile map: 11 themes.</p> 
 </div>
 
 <p align="left">

@@ -148,7 +148,7 @@
           done.style.display = 'none';
           startRound();
         }),
-        button('All maps', 'pill', function () { location.href = '../index.html'; })
+        button('All maps', 'pill', function () { SM_SHELL.home(); })
       );
       done.style.display = 'block';
     }

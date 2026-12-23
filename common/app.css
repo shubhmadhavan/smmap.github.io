@@ -685,6 +685,9 @@ body:not(.cards-mode) .card-options { display: none; }
   transition: opacity 0.4s ease-out;
 }
 
+/* The first time after a map has opened */
+.chrome-first.chrome-away :is(.plate, .rail) { transition: opacity 3.5s ease-in-out; }
+
 /* Touch screens: what remains in the corner */
 .chrome-handle {
   position: fixed;

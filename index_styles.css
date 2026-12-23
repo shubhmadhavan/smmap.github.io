@@ -379,6 +379,13 @@ body.gone { opacity: 0; transition: opacity 0.25s; }
 .site-home:hover { color: var(--paper); }
 .site-home:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
 
+/* ---------- A map on top of this page (shell.js) ---------- */
+
+.map-frame { position: fixed; z-index: 900; inset: 0; width: 100%; height: 100%; border: 0; background: var(--ink); }
+.stage { position: fixed; z-index: 1000; inset: 0; overflow: hidden; contain: strict; }
+.in-map, .in-map body { overflow: hidden; }
+.in-map body > :not(.stage, .map-frame) { visibility: hidden; }
+
 /* While the picture of the page before is on its way (common/arrive.js) */
 .arriving body { visibility: hidden; }
 

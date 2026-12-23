@@ -298,7 +298,7 @@ am5.ready(function () {
 
   document.addEventListener('keydown', function (e) {
     var key = e.key.toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && key === 'h') { e.preventDefault(); location.href = '../../index.html'; return; }
+    if ((e.ctrlKey || e.metaKey) && key === 'h') { e.preventDefault(); SM_SHELL.home(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input')) return;
     if (key === 'escape') { if (!pop.hidden) { toggleMenu(false); btn.focus(); } }
     else if (key === 'f' || key === '+') chart.zoomIn();
@@ -316,7 +316,7 @@ am5.ready(function () {
   /* ---- Toolbars fade out, as on the other maps (see core.js) ---------------------- */
 
   var timer = 0, touch = matchMedia('(pointer: coarse)').matches;
-  function show() { clearTimeout(timer); document.body.classList.remove('chrome-away'); }
+  function show() { clearTimeout(timer); document.body.classList.remove('chrome-away', 'chrome-first'); }
   function hide(ms) {
     clearTimeout(timer);
     timer = setTimeout(function () {
@@ -341,8 +341,12 @@ am5.ready(function () {
   countries.events.once('datavalidated', paint);
   paint();
   addEventListener('resize', drawSky);
-  chart.appear(900, 100);
-  SM_ARRIVE.settle(null, 0);
-  setTimeout(SM_ARRIVE.done, 1900);            // once it has turned to India
-  setTimeout(function () { home(); if (!touch) hide(1000); }, 700);
+  // Faces India before anyone sees it (shell.js), then the toolbars leave slowly, once
+  setTimeout(function () { chart.goHome(0); }, 100);
+  setTimeout(SM_SHELL.ready, 600);
+  SM_SHELL.onShown(function () {
+    if (touch) return;
+    document.body.classList.add('chrome-first');
+    hide(600);
+  });
 });

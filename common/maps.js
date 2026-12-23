@@ -8,7 +8,8 @@
 
    To add a map: create the folder, add one line here, add a card to an
    index-N.html page. Then run  node tools/build_places.js  so the "add a map"
-   window can show and search its places.
+   window can show and search its places, and tools/take_pictures.py for its
+   pictures. The title gives the map its address (common/routes.js).
    ========================================================================= */
 var SM_MAPS = {
   // Indian Geography
@@ -107,6 +108,8 @@ function smLoadData(key) {
    ------------------------------------------------------------------------- */
 var SM_BOOT = (function () {
   if (window.SM_NO_LOAD) return null;
+
+  if (/\/Map_World_3D\//.test(location.pathname)) return null;    // the globe has its own data
 
   var key = new URLSearchParams(location.search).get('selection') || '';
   var entry = SM_MAPS[key];

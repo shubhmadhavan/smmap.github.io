@@ -12,19 +12,17 @@
 
   <link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="app.css?v=4">
-
-  <!-- the index page fades into this one -->
-  <script src="arrive.js?v=1"></script>
+  <link rel="stylesheet" href="app.css?v=5">
 
   <!-- maps.js picks the map from ?selection= and starts loading its data + colours -->
-  <script src="maps.js?v=2"></script>
+  <script src="maps.js?v=3"></script>
+  <script src="routes.js?v=1"></script>
   <script src="leaflet.js" defer></script>
-  <script src="core.js?v=4" defer></script>
+  <script src="core.js?v=5" defer></script>
   <script src="cards.js?v=3" defer></script>
   <script src="import.js?v=2" defer></script>
   <script src="colour.js?v=1" defer></script>
-  <script src="learn.js?v=4" defer></script>
+  <script src="learn.js?v=5" defer></script>
 </head>
 <body class="learn">
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -48,7 +46,7 @@
   </svg>
 
   <header class="plate">
-    <a class="btn plate-home" href="../index.html" title="All maps (Ctrl+H)" aria-label="All maps"><svg class="icon"><use href="#i-home"/></svg></a>
+    <a class="btn plate-home" href="../index.html" title="Back to the maps (Ctrl+H)" aria-label="All maps"><svg class="icon"><use href="#i-home"/></svg></a>
     <div class="plate-text">
       <h1 class="map-title">SM-Map</h1>
       <nav class="mode-switch" aria-label="Mode">

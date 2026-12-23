@@ -281,7 +281,7 @@
       done.querySelector('.s-record').textContent = newBest ? fmt(game.score) + ' (new best!)' : fmt(prev);
       done.append(
         button('Play again', 'pill pill-accent', newGame),
-        button('All maps', 'pill', function () { location.href = '../index.html'; })
+        button('All maps', 'pill', function () { SM_SHELL.home(); })
       );
       done.style.display = 'block';
       setAction('Play again', false);

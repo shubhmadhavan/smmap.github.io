@@ -225,35 +225,17 @@
 
     smoothWheelZoom(map);
     initThemeMenu();
-    if (window.SM_ARRIVE) SM_ARRIVE.settle(pictureOnMap(), 10, boot.world ? '' : 'var(--map-bg)');
     return map;
   }
 
-  // Where the index pages' picture of this map (Map_Images/sections) lies in the window.
-  // India pictures frame IMAGE_BOUNDS, world pictures are centred on 28 N 12 E.
-  function pictureOnMap() {
-    var W = 800, H = 450, mid, scale;                           // the size they were taken at
-    if (boot.world) {
-      mid = map.project([28, 12], 0);
-      scale = W / 256 * Math.pow(2, 0.02);
-    } else {
-      var a = map.project(IMAGE_BOUNDS[0], 0), b = map.project(IMAGE_BOUNDS[1], 0);
-      mid = a.add(b).divideBy(2);
-      scale = Math.min(W / Math.abs(b.x - a.x), H / Math.abs(b.y - a.y));
-    }
-    var half = L.point(W, H).divideBy(2 * scale);
-    var tl = map.latLngToContainerPoint(map.unproject(mid.subtract(half), 0));
-    var br = map.latLngToContainerPoint(map.unproject(mid.add(half), 0));
-    var box = map.getContainer().getBoundingClientRect();
-    return { x: box.left + tl.x, y: box.top + tl.y, w: br.x - tl.x, h: br.y - tl.y };
-  }
-
-  // The base map is on screen: the picture may go
+  // The base map is on screen. With the places drawn too, the index page's picture may go (shell.js).
+  // The first view above is worked out there as well (`view`): change both together.
+  var baseShown, base = new Promise(function (ok) { baseShown = ok; });
   function baseReady() {
-    if (!window.SM_ARRIVE) return;
     var img = overlay && overlay.getElement();
-    if (img && img.decode) img.decode().then(SM_ARRIVE.done, SM_ARRIVE.done); else SM_ARRIVE.done();
+    if (img && img.decode) img.decode().then(baseShown, baseShown); else baseShown();
   }
+  Promise.all([base, boot.ready]).then(function () { setTimeout(SM_SHELL.ready, 60); }, function () { SM_SHELL.ready(); });
 
   /* ---- Smooth wheel / trackpad zoom --------------------------------------
      Leaflet's built-in wheel zoom jumps half a level per notch with a short
@@ -547,7 +529,7 @@
 
   function showChrome() {
     clearTimeout(chromeTimer);
-    document.body.classList.remove('chrome-away');
+    document.body.classList.remove('chrome-away', 'chrome-first');
   }
 
   function hideChrome(after) {
@@ -620,8 +602,14 @@
     });
     document.addEventListener('focusout', function (e) { if (e.target.closest(overChrome)) hideChrome(touch ? 6000 : 900); });
 
-    function start() { setTimeout(function () { chromeReady = true; hideChrome(0); }, touch ? 2500 : 1000); }
-    if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+    // The first time they leave slowly (.chrome-first), and only once the map has loaded and faded in
+    SM_SHELL.onShown(function () {
+      setTimeout(function () {
+        chromeReady = true;
+        document.body.classList.add('chrome-first');
+        hideChrome(0);
+      }, touch ? 2500 : 600);
+    });
   }
 
   /* ---- Short message at the bottom ------------------------------------------ */
@@ -684,7 +672,7 @@
     var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     var mod = e.ctrlKey || e.metaKey;
 
-    if (mod && key === 'h') { e.preventDefault(); location.href = HOME; return; }
+    if (mod && key === 'h') { e.preventDefault(); SM_SHELL.home(); return; }
     if (popKey(key)) { e.preventDefault(); e.stopPropagation(); return; }
 
     if (mod || e.altKey) {

@@ -306,7 +306,7 @@
       highlight(i);
       setCurrent(i);
       var at = features[i] && features[i].anchor();
-      if (at && !map.getBounds().pad(-0.2).contains(at)) map.panTo(at);
+      SM_SHELL.onShown(function () { if (at && !map.getBounds().pad(-0.2).contains(at)) map.panTo(at); });
     })();
 
     /* ---------------------------------------------------------------------

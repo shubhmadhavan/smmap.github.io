@@ -65,7 +65,7 @@
 
   /* ---- Opening a section ------------------------------------------------- */
 
-  // Hands the opened section's picture to the next page, which starts from it (common/arrive.js)
+  // Home page: hands the opened section's picture to the next page, which starts from it (common/arrive.js)
   function leave(sec) {
     var note = { at: Date.now() };
     if (sec) {
@@ -96,8 +96,14 @@
     try { sessionStorage.setItem('arrive', JSON.stringify(note)); } catch (e) { /* the map just opens */ }
   }
 
-  function open(sec) {
-    if (sheet.classList.contains('going')) return;
+  function open(sec, place) {
+    if (sheet.classList.contains('going') || SM_STAGE.busy()) return;
+    var map = SM_STAGE.routeOf(sec);
+    if (map) {                                                  // a map opens on top of this page (shell.js)
+      pick(null);
+      SM_STAGE.go(place ? { t: map.t, key: map.key, p: place } : map, sec);
+      return;
+    }
     sec.classList.add('open');
     sec.parentNode.classList.add('open');
     sheet.classList.add('going');
@@ -166,6 +172,7 @@
   }
 
   document.addEventListener('keydown', function (e) {
+    if (SM_STAGE.busy()) return;
     if (e.ctrlKey || e.metaKey || e.altKey || finder.contains(e.target)) return;
 
     var digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
@@ -325,9 +332,11 @@
   }
 
   function go(item) {
-    var here = secs.filter(function (s) { return s.getAttribute('href') === item.href; })[0];
+    var map = SM_ROUTES.fromHref(item.href);
+    var here = map ? SM_STAGE.find(map.key) : secs.filter(function (s) { return s.getAttribute('href') === item.href; })[0];
     closeSearch();
-    if (here) { open(here); return; }                           // on this page: open its section
+    if (map && !here) { SM_STAGE.go(map); return; }             // a map from another page
+    if (here) { open(here, map && map.p); return; }                           // on this page: open its section
     document.body.classList.add('gone');                        // a page from elsewhere: through the dark
     setTimeout(function () { leave(); location.href = item.href; }, 260);
   }

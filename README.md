@@ -65,7 +65,7 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
      <span class="sec-label">Lakes</span>
    </a>
    ```
-   Pictures are 1400 × 788 screenshots of the whole map area, so Kashmir stays in view.
+   Its pictures come from the map itself: `python3 tools/take_pictures.py <key>` (what it needs is at the top of the file). Do this again after changing places or colours.
 4. Run `node tools/build_places.js` so the search on the index pages and the "Add another map" window know the map and its places. If you do, raise the `?v=` after `common/places.js` in `index.js`.
 5. After changing existing data or colours, raise `SM_VERSION` in `common/maps.js` (and the `?v=` on a changed script or stylesheet) so returning visitors get the new files.
 
@@ -77,7 +77,10 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
 | `common/Map_Game_dark.html` + `quiz.js` | Quiz mode |
 | `common/maps.js` | List of every map (selection key → folder, title) |
 | `common/core.js` | Shared: Leaflet map, base image, WKT parsing, theme menu, fading toolbars, shortcuts |
-| `common/arrive.js` | The index page's picture sliding onto the map and fading into it |
+| `shell.js` | Opens a map on top of its index page: the zoom, the fade into the real map, and the way back |
+| `common/routes.js` | Addresses: `#t=world-geo,m=major-coordinates`, with `,g=quiz` or `,g=guesser` for a game and `,p=Koshi` for one place. Old links move to them by themselves |
+| `common/arrive.js` | Home page to section page: the picture fading into it |
+| `tools/take_pictures.py`, `Map_Images/sections/`, `Map_Images/open/` | The index pages' pictures, taken from the maps |
 | `common/colour.js` | Colour picker for maps added with + |
 | `common/import.js`, `common/places.js` | "Add another map" window, and the names it and the index search look through (made by `tools/build_places.js`) |
 | `Map_Geography/Map_World_3D/3d/globe.js` | The 3D globe and its themes |

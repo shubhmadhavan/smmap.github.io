@@ -39,6 +39,7 @@ BARE = '''.plate,.rail,.toast,.sidebar,.sidebar-popup,.chrome-handle{display:non
 PLACES = BARE + '''html,body,#map{background:none!important} body::before,body::after{display:none!important}
 .leaflet-tile-pane,.leaflet-base-pane{display:none!important}'''
 SPOTS = '.leaflet-overlay-pane,.leaflet-marker-pane,.leaflet-tooltip-pane,.leaflet-shadow-pane,.leaflet-popup-pane{display:none!important}'
+HOME = ('np_1', 'wld_1', 'coal', 'AncHist_2', 'Por_1')      # also on the home page, where sections are larger
 INDIA = '[[-2.0,36.78],[41.33,121.216]]'
 
 def shot(page, **how): return Image.open(io.BytesIO(page.screenshot(type='png', **how)))
@@ -72,7 +73,7 @@ with sync_playwright() as p:
         import math
         view = [[28, 12], 2 + math.log2(800 / 1010)] if world else [mid, 5 + math.log2(800 / wide)]
         c, page = visit(key, 800, 450, 2, BARE, view)
-        shot(page).convert('RGB').resize((1400, 788), Image.LANCZOS).save(os.path.join(small, name + '.jpg'), quality=82, progressive=True)
+        shot(page).convert('RGB').resize((1400, 788) if key in HOME else (1000, 563), Image.LANCZOS).save(os.path.join(small, name + '.jpg'), quality=80, progressive=True, optimize=True)
         c.close()
         # as on the map
         size = (1400, 1024) if world else (W, H)

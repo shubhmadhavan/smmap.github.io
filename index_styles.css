@@ -41,7 +41,6 @@
   --title: "Rozha One", Georgia, serif;
   --ui: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --find: 17rem;             /* the search box at rest */
-  --glide: 0.7s cubic-bezier(0.45, 0, 0.15, 1);     /* a section opening after a click */
   --fade: 0.55s ease;                               /* every colour change */
   --seam: clamp(6px, 0.7vw, 11px);
   color-scheme: dark;
@@ -229,20 +228,6 @@ body {
   .sec:hover :is(.sec-key, .sec-label) { color: var(--ink); background-color: var(--paper); }
 }
 
-/* ---------- Opening after a click: the section fills the sheet, then its page loads ---------- */
-
-.sheet.going :is(.row, .sec) { flex-grow: 0; transition: flex-grow var(--glide); }
-.sheet.going .sec:not(.open) { padding-inline: 0; }
-.sheet.going :is(.row.open, .sec.open) { flex-grow: 1; }
-.sheet.going .row-name { width: 0; }
-.sheet.going :is(.sec-key, .sec-label) { opacity: 0; }
-.sheet.going .open :is(.sec-key, .sec-label) { transition: color var(--fade), background-color var(--fade), opacity 0.4s 0.15s; }
-.sheet.going .sec.open::after, .sheet.going .row.open::before { opacity: 0; transition: opacity 0.5s; }
-.hub-nav, .finder, .site-home { transition: opacity 0.45s, width 0.25s ease; }
-.going-on :is(.hub-nav, .finder, .site-home) { opacity: 0; }
-body.gone { opacity: 0; transition: opacity 0.25s; }
-.row-name { transition: width var(--glide); }
-
 /* ---------- Site name (home) ---------- */
 
 .site-name {
@@ -258,7 +243,6 @@ body.gone { opacity: 0; transition: opacity 0.25s; }
   pointer-events: none;
   transition: opacity 0.3s;
 }
-.sheet.going .site-name { opacity: 0; }
 
 /* ---------- Section links: a bar above the maps, links at the right ---------- */
 
@@ -302,6 +286,7 @@ body.gone { opacity: 0; transition: opacity 0.25s; }
   color: var(--paper);
   background: var(--ink);
 }
+.finder { transition: width 0.25s ease; }
 .finder.on { width: min(27rem, 100vw); box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 0.5); }
 
 .finder-bar { display: flex; height: 2.9rem; }
@@ -386,9 +371,6 @@ body.gone { opacity: 0; transition: opacity 0.25s; }
 .in-map, .in-map body { overflow: hidden; }
 .in-map body > :not(.stage, .map-frame) { visibility: hidden; }
 
-/* While the picture of the page before is on its way (common/arrive.js) */
-.arriving body { visibility: hidden; }
-
 /* ---------- Medium widths: the links get a line of their own ---------- */
 
 @media (max-width: 1160px) {
@@ -443,8 +425,4 @@ body.gone { opacity: 0; transition: opacity 0.25s; }
   .sheet.home .sec img { object-position: 54% 14%; }
   .site-name { position: static; order: -1; background: none; text-align: center; padding: 0.5rem 1rem 0.55rem; }
 
-  .sheet.going .sec { flex-grow: 1; }
-  .sheet.going .sec:not(.open), .sheet.going .row-name { opacity: 0; transition: opacity 0.55s; }
-  .sheet.going .sec:not(.open) { padding-inline: 0.55rem; }
-  .sheet.going .row-name { width: 100%; }
 }

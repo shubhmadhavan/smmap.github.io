@@ -239,9 +239,9 @@ path,
 }
 
 /* Lines with a direction (ocean currents) */
-.kind-warm { --kind: var(--warm); }
-.kind-cold { --kind: var(--cold); }
-.kind-neutral { --kind: var(--neutral); }
+.kind-warm { --kind: var(--warm); --card-accent: var(--warm); }
+.kind-cold { --kind: var(--cold); --card-accent: var(--cold); }
+.kind-neutral { --kind: var(--neutral); --card-accent: var(--neutral); }
 .map-data-list li:is(.kind-warm, .kind-cold, .kind-neutral) { position: relative; padding-right: 26px; }
 .map-data-list li:is(.kind-warm, .kind-cold, .kind-neutral)::after {
   content: "";
@@ -379,16 +379,16 @@ body.toggle-active .leaflet-tooltip span.nl { display: block; }
 
 .sm-leader path {
   fill: none;
-  stroke: var(--card-accent, var(--accent));
+  stroke: var(--panel);                  /* the card's own colour */
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
 
-.sm-leader .sm-end { fill: var(--card-accent, var(--accent)); }
+.sm-leader .sm-end { fill: var(--panel); }
 
 .sm-leader .sm-anchor {
   fill: var(--panel);
-  stroke: var(--card-accent, var(--accent));
+  stroke: var(--panel);
   stroke-width: 1.4;
 }
 

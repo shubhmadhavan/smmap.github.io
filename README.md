@@ -78,9 +78,8 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
 | `common/Map_Game_dark.html` + `quiz.js` | Quiz mode |
 | `common/maps.js` | List of every map (selection key → folder, title) |
 | `common/core.js` | Shared: Leaflet map, base image, WKT parsing, theme menu, fading toolbars, shortcuts |
-| `shell.js` | Opens a map on top of its index page: the zoom, the fade into the real map, and the way back |
+| `shell.js` | Changes between the index pages in place (the others load in the background), and opens a map on top of its index page: the zoom, the fade into the real map, and the way back |
 | `common/routes.js` | Addresses: `#t=world-geo,m=major-coordinates`, with `,g=quiz` or `,g=guesser` for a game and `,p=Koshi` for one place. Old links move to them by themselves |
-| `common/arrive.js` | Home page to section page: the picture fading into it |
 | `tools/take_pictures.py`, `Map_Images/sections/`, `Map_Images/open/` | The index pages' pictures, taken from the maps |
 | `common/colour.js` | Colour picker for maps added with + |
 | `common/import.js`, `common/places.js` | "Add another map" window, and the names it and the index search look through (made by `tools/build_places.js`) |

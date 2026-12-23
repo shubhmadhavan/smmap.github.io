@@ -405,15 +405,8 @@
     }
 
     function freeColour() {
-      var seen = {}, total = 0;
-      features.forEach(function (f, i) {                        // this map's own colours, by how often they occur
-        if (!f || entries[i].from) return;
-        var el = f.paths()[0], look = el && getComputedStyle(el);
-        var c = look && (f.kind === 'point' ? look.fill : look.stroke);
-        if (!/^rgb/.test(c)) return;
-        seen[c] = (seen[c] || 0) + 1;
-        total++;
-      });
+      var seen = ownColours(Infinity), total = 0;
+      Object.keys(seen).forEach(function (c) { total += seen[c]; });
       var taken = Object.keys(seen).filter(function (c) { return seen[c] > total * 0.1; }).map(rgb)
         .concat(added.map(function (a) { return rgb(a.colour); }));
       var best = ADDED_COLOURS[0], most = -1;
@@ -652,15 +645,42 @@
       lineBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-line') === cards.line()); });
     }
 
-    // Leader lines and the card edge take the colour of this map's labels
-    function cardAccent() {
-      var tip = document.querySelector('.reveal-all-tooltip');
-      var bg = tip ? getComputedStyle(tip).backgroundColor : '';
-      if (!bg || /rgba\(.*,\s*0\)|transparent/.test(bg)) document.documentElement.style.removeProperty('--card-accent');
-      else document.documentElement.style.setProperty('--card-accent', bg);
+    // What a place is seen as, as a solid colour: its filling, or its outline if that says more
+    // (the filling is faint or white, or there is none)
+    function colourOf(f) {
+      var el = f.paths()[0], look = el && getComputedStyle(el);
+      if (!look) return '';
+      function solid(c, opacity) {
+        var v = /^rgb/.test(c) && c.match(/[\d.]+/g).map(Number);
+        return v ? { c: 'rgb(' + v.slice(0, 3).join(', ') + ')', a: (v.length > 3 ? v[3] : 1) * opacity, white: Math.min(v[0], v[1], v[2]) > 235 } : null;
+      }
+      var fill = f.kind === 'line' ? null : solid(look.fill, look.fillOpacity), line = solid(look.stroke, look.strokeOpacity);
+      if (fill && !fill.a) fill = null;
+      var useLine = line && line.a > 0.35 && !line.white && (!fill || fill.white || fill.a < 0.3);
+      return useLine || !fill ? (line ? line.c : '') : fill.c;
     }
-    new MutationObserver(cardAccent).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // This map's own colours (not those of added maps) -> how often each occurs
+    function ownColours(most) {
+      var seen = {}, n = 0;
+      for (var i = 0; i < features.length && n < most; i++) {
+        var c = features[i] && !entries[i].from && colourOf(features[i]);
+        if (!c) continue;
+        seen[c] = (seen[c] || 0) + 1;
+        n++;
+      }
+      return seen;
+    }
+
+    // The edge of a card has the main colour of the map's places
+    function cardAccent() {
+      var seen = ownColours(80), main = Object.keys(seen).sort(function (a, b) { return seen[b] - seen[a]; })[0];
+      if (main) document.documentElement.style.setProperty('--card-accent', main);
+      else document.documentElement.style.removeProperty('--card-accent');
+    }
+    new MutationObserver(function () { cardAccent(); setTimeout(cardAccent, 800); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     cardAccent();
+    setTimeout(cardAccent, 800);                                // colours ease in
 
     function setCards(on) {
       cardsOn = on;
@@ -841,6 +861,7 @@
       layer.bindTooltip(SM.labelHtml(en), LABEL).addTo(map);
       if (!Array.isArray(g)) paint(layer);
       f.colour = colour;
+      f.flow = en.kind;
       f.layer = layer;
       f.tip = layer.getTooltip().getElement();
       f.tip.style.display = 'none';

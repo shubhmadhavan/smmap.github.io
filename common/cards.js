@@ -117,7 +117,8 @@
       c.path = el.querySelector('path');
       c.end = el.querySelector('.sm-end');
       c.card.querySelector('.sm-card-title').textContent = c.f.label;
-      if (c.f.colour) el.style.setProperty('--card-accent', c.f.colour);
+      if (c.f.flow) el.classList.add('kind-' + c.f.flow);
+      else if (c.f.colour) el.style.setProperty('--card-accent', c.f.colour);
 
       var notes = SM.notes(c.f.info);
       if (notes.length) {
@@ -314,7 +315,7 @@
       // f.colour has changed
       recolour: function (f) {
         var c = cards.get(f);
-        if (c && c.el) c.el.style.setProperty('--card-accent', f.colour);
+        if (c && c.el && !f.flow) c.el.style.setProperty('--card-accent', f.colour);
       },
       show: function (f, on) {
         var c = cards.get(f);

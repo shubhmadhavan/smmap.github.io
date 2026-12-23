@@ -9,9 +9,7 @@
 (function () {
   'use strict';
 
-  var sheet = document.querySelector('.sheet');
-  var secs = Array.prototype.slice.call(document.querySelectorAll('.sec'));
-  var GLIDE = 700;
+  var secs, pages;                                              // of the page on screen, see `changed`
 
   /* ---- Seams ------------------------------------------------------------ */
 
@@ -35,110 +33,61 @@
     return 'polygon(' + pts.join(',') + ')';
   }
 
-  document.querySelectorAll('.row').forEach(function (row, r) {
-    row.style.setProperty('--tear', tear(seeded(r * 97 + 11), false));
-    row.querySelectorAll('.sec').forEach(function (sec, c) {
-      sec.dataset.ink = sheet.classList.contains('home') ? r * 3 + c : (c + r * 2) % 5;
-      sec.style.setProperty('--tear', tear(seeded(r * 131 + c * 17 + 5), true));
+  // Seams, tints and numbers for a page's sections; once for each page
+  function dress(sheet) {
+    sheet.querySelectorAll('.row').forEach(function (row, r) {
+      row.style.setProperty('--tear', tear(seeded(r * 97 + 11), false));
+      row.querySelectorAll('.sec').forEach(function (sec, c) {
+        sec.dataset.ink = sheet.classList.contains('home') ? r * 3 + c : (c + r * 2) % 5;
+        sec.style.setProperty('--tear', tear(seeded(r * 131 + c * 17 + 5), true));
+      });
     });
-  });
+    sheet.querySelectorAll('.sec').forEach(function (sec, i) {
+      var shade = document.createElement('span');
+      shade.className = 'sec-shade';
+      sec.insertBefore(shade, sec.querySelector('.sec-label'));
 
-  secs.forEach(function (sec, i) {
-    var shade = document.createElement('span');
-    shade.className = 'sec-shade';
-    sec.insertBefore(shade, sec.querySelector('.sec-label'));
+      var key = document.createElement('span');
+      key.className = 'sec-key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = i + 1;
+      sec.insertBefore(key, sec.querySelector('.sec-label'));
+    });
+  }
 
-    var key = document.createElement('span');
-    key.className = 'sec-key';
-    key.setAttribute('aria-hidden', 'true');
-    key.textContent = i + 1;
-    sec.insertBefore(key, sec.querySelector('.sec-label'));
-  });
-
-  // Opened from the home page: its picture fades into this page once the sections have theirs
-  if (window.SM_ARRIVE) {
-    Promise.all(secs.map(function (sec) {
-      var img = sec.querySelector('img');
-      return img.decode ? img.decode().catch(function () {}) : null;
-    })).then(SM_ARRIVE.done);
+  // Another page is on screen
+  function changed(sheet) {
+    secs = Array.prototype.slice.call(sheet.querySelectorAll('.sec'));
+    pages = Array.prototype.slice.call(document.querySelectorAll('.hub-sections a'));
+    pages.forEach(function (a, i) { a.title = 'Shift + ' + (i + 1); });
+    pick(null);
+    // Phones: scroll the page links so the current one is in view
+    var here = document.querySelector('.hub-sections [aria-current]'), strip = document.querySelector('.hub-nav');
+    if (here && strip) strip.scrollLeft = Math.max(0, here.offsetLeft - 80);
   }
 
   /* ---- Opening a section ------------------------------------------------- */
 
-  // Home page: hands the opened section's picture to the next page, which starts from it (common/arrive.js)
-  function leave(sec) {
-    var note = { at: Date.now() };
-    if (sec) {
-      var img = sec.querySelector('img'), look = getComputedStyle(img);
-      img.style.transform = look.transform;                     // hold still while the page changes
-      img.style.transition = 'none';
-      var b = img.getBoundingClientRect(), s = sec.getBoundingClientRect(), at = look.objectPosition.split(' ').map(parseFloat);
-      var scale = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight);
-      var w = img.naturalWidth * scale, h = img.naturalHeight * scale;
-      note.src = img.currentSrc || img.src;
-      try {                                                     // the picture itself, so that it is there at once
-        var c = document.createElement('canvas'), pen = c.getContext('2d');
-        c.width = c.height = 1;
-        pen.drawImage(img, 0, 0, 1, 1);
-        note.mean = 'rgb(' + Array.prototype.slice.call(pen.getImageData(0, 0, 1, 1).data, 0, 3).join(',') + ')';
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
-        pen.drawImage(img, 0, 0);
-        note.src = c.toDataURL('image/jpeg', 0.85);
-      } catch (e) { /* opened from disk: the file is used */ }
-      note.picture = { x: b.left + (b.width - w) * at[0] / 100, y: b.top + (b.height - h) * at[1] / 100, w: w, h: h };
-      note.clip = [s.top, innerWidth - s.right, innerHeight - s.bottom, s.left];
-      note.tint = getComputedStyle(sec, '::before').backgroundColor;
-      note.duotone = getComputedStyle(sec, '::before').opacity;
-      note.shade = getComputedStyle(sec.querySelector('.sec-shade')).opacity;
-      if (!w) note = { at: note.at };
-    }
-    try { sessionStorage.setItem('arrive', JSON.stringify(note)); } catch (e) { /* the map just opens */ }
-  }
-
   function open(sec, place) {
-    if (sheet.classList.contains('going') || SM_STAGE.busy()) return;
+    if (SM_STAGE.busy()) return;
     var map = SM_STAGE.routeOf(sec);
-    if (map) {                                                  // a map opens on top of this page (shell.js)
-      pick(null);
-      SM_STAGE.go(place ? { t: map.t, key: map.key, p: place } : map, sec);
-      return;
-    }
-    sec.classList.add('open');
-    sec.parentNode.classList.add('open');
-    sheet.classList.add('going');
-    document.body.classList.add('going-on');
-    setTimeout(function () {
-      leave(sec);
-      location.href = sec.href;
-    }, GLIDE + 40);
+    pick(null);
+    if (map) SM_STAGE.go(place ? { t: map.t, key: map.key, p: place } : map, sec);   // on top of this page (shell.js)
+    else SM_STAGE.goTab(SM_STAGE.tabOfHref(sec.href), sec);
   }
 
-  sheet.addEventListener('click', function (e) {
-    var sec = e.target.closest('.sec');
-    if (!sec || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.sec, .hub-nav a');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    open(sec);
+    if (a.classList.contains('sec')) open(a);
+    else if (!SM_STAGE.busy()) SM_STAGE.goTab(SM_STAGE.tabOfHref(a.href));
   });
 
-  // Back button: close up again
-  window.addEventListener('pageshow', function () {
-    sheet.classList.remove('going');
-    document.body.classList.remove('going-on', 'gone');
-    secs.forEach(function (sec) { sec.querySelector('img').removeAttribute('style'); });
-    closeSearch();
-    document.querySelectorAll('.open, .picked').forEach(function (el) { el.classList.remove('open', 'picked'); });
-  });
-
-  // Phones: scroll the section links so the current one is in view
-  var here = document.querySelector('.hub-sections [aria-current]');
-  var strip = document.querySelector('.hub-nav');
-  if (here && strip) strip.scrollLeft = Math.max(0, here.offsetLeft - 80);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { closeSearch(); pick(null); } });
 
   /* ---- Keyboard ---------------------------------------------------------- */
 
-  var pages = Array.prototype.slice.call(document.querySelectorAll('.hub-sections a'));
-  pages.forEach(function (a, i) { a.title = 'Shift + ' + (i + 1); });
   var digits = '', digitTimer = 0;
 
   function pick(sec) {
@@ -178,7 +127,7 @@
     var digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
     if (e.shiftKey && digit) {                                  // Shift + 1–5: another page
       var page = pages[digit[1] - 1];
-      if (page) { e.preventDefault(); location.href = page.href; }
+      if (page) { e.preventDefault(); SM_STAGE.goTab(SM_STAGE.tabOfHref(page.href)); }
       return;
     }
     if (digit) {
@@ -190,7 +139,7 @@
         var sec = secs[parseInt(digits, 10) - 1];
         digits = '';
         if (sec) open(sec);
-      }, secs.length > 9 ? 420 : 200);
+      }, parseInt(digits, 10) * 10 <= secs.length ? 420 : 60);  // wait only if a second digit could follow
       return;
     }
 
@@ -204,7 +153,7 @@
     }
     if (e.key === 'Escape') {
       if (document.querySelector('.sec.picked')) { pick(null); return; }
-      if (pages.length) location.href = 'index.html';
+      if (pages.length) SM_STAGE.goTab('');
       return;
     }
     if (e.key === '/') { e.preventDefault(); openSearch(); return; }
@@ -333,16 +282,15 @@
 
   function go(item) {
     var map = SM_ROUTES.fromHref(item.href);
-    var here = map ? SM_STAGE.find(map.key) : secs.filter(function (s) { return s.getAttribute('href') === item.href; })[0];
+    var here = map && SM_STAGE.find(map.key);
     closeSearch();
-    if (map && !here) { SM_STAGE.go(map); return; }             // a map from another page
-    if (here) { open(here, map && map.p); return; }                           // on this page: open its section
-    document.body.classList.add('gone');                        // a page from elsewhere: through the dark
-    setTimeout(function () { leave(); location.href = item.href; }, 260);
+    if (here) open(here, map.p);                                // on this page: open its section
+    else if (map) SM_STAGE.go(map);                             // a map from another page
+    else SM_STAGE.goTab(SM_STAGE.tabOfHref(item.href));
   }
 
   function openSearch() {
-    if (sheet.classList.contains('going')) return;
+    if (SM_STAGE.busy()) return;
     loadNames();
     pick(null);
     finder.classList.add('on');
@@ -386,4 +334,9 @@
   document.addEventListener('pointerdown', function (e) {
     if (finder.classList.contains('on') && !finder.contains(e.target)) closeSearch();
   });
+
+  SM_STAGE.dress = dress;
+  SM_STAGE.changed = changed;
+  dress(document.querySelector('.sheet'));
+  changed(document.querySelector('.sheet'));
 })();

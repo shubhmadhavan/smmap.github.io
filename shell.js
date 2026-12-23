@@ -1,5 +1,8 @@
 /* =========================================================================
-   SM-Map — opening a map from an index page
+   SM-Map — moving between the index pages, and opening a map from one
+
+   Index pages change in place: the others are fetched in the background, so a
+   click on the home page only has to zoom and fade (`show`).
 
    A map runs in a frame over the index page. On a click:
    1. The section's picture grows until it lies exactly where the map will be
@@ -14,10 +17,14 @@ window.SM_STAGE = (function () {
   'use strict';
 
   var R = window.SM_ROUTES, html = document.documentElement;
-  var ZOOM = 820, UNZOOM = 640, FADE = 650, PICS = R.ROOT + 'Map_Images/open/';
+  // ms: into a map, back out, into the live map; and from the home page into a tab
+  var ZOOM = 700, UNZOOM = 560, FADE = 540, TAB_ZOOM = 260, TAB_FADE = 180;
+  var PICS = R.ROOT + 'Map_Images/open/';
   var tab = R.TABS[R.page], title = document.title;
+  var tabs = {};                               // the index pages by tab: { nodes, title, links, y }
   var now = null;                              // the open map: { r, frame, ready, sec }
   var busy = false, turn = 0;
+  var coming = null;                           // the tab being changed to
 
   /* ---- Where things are ---------------------------------------------------- */
 
@@ -101,8 +108,8 @@ window.SM_STAGE = (function () {
   // Starts and ends softly, without overshoot
   function ease(t) { var w = 8.5; return (1 - (1 + w * t) * Math.exp(-w * t)) / (1 - (1 + w) * Math.exp(-w)); }
 
-  function build(sec, key) {
-    var from = onPage(sec), to = view(key), T = to.win;
+  function build(sec, to) {
+    var from = onPage(sec), T = to.win;
     var el = document.createElement('div');
     el.className = 'stage';
     el.setAttribute('aria-hidden', 'true');
@@ -140,8 +147,8 @@ window.SM_STAGE = (function () {
       A.push({ transform: 'translate(' + (x - T.x) + 'px,' + (y - T.y) + 'px) scale(' + sx + ',' + sy + ')' });
       B.push({ transform: 'translate(' + (mix(from.pic.x, P.x) + kx * (T.x - P.x) - x) / sx + 'px,' + (mix(from.pic.y, P.y) + ky * (T.y - P.y) - y) / sy + 'px) scale(' + kx / sx + ',' + ky / sy + ')' });
     }
-    st.play = function (back) {
-      var how = { duration: back ? UNZOOM : ZOOM, direction: back ? 'reverse' : 'normal', fill: 'both' };
+    st.play = function (back, ms) {
+      var how = { duration: ms || (back ? UNZOOM : ZOOM), direction: back ? 'reverse' : 'normal', fill: 'both' };
       inner.animate(B, how);
       return win.animate(A, how);
     };
@@ -226,17 +233,17 @@ window.SM_STAGE = (function () {
       return;
     }
 
-    var st = build(sec, r.key);
+    var st = build(sec, view(r.key));
     fade(st.back, 0, 1, ZOOM * 0.6, ZOOM * 0.12);
     var grown = after(st.play());
     if (plainLook(r.key)) {                                     // else the tint goes straight over into the chosen theme
-      fade(st.tint, st.duotone, 0, 560, ZOOM * 0.75);
-      fade(st.shade, st.shadeAt, 0, 560, ZOOM * 0.6);
+      fade(st.tint, st.duotone, 0, 470, ZOOM * 0.72);
+      fade(st.shade, st.shadeAt, 0, 470, ZOOM * 0.55);
     }
     m = now = { r: r, sec: sec, frame: { remove: function () {} }, ready: null };
     // big dots of the small picture -> the map's own, on the way
     var t0 = performance.now();
-    st.live.then(function () { if (my === turn) fade(st.thumb, 1, 0, 420, Math.max(0, 160 - (performance.now() - t0))); }, function () {});
+    st.live.then(function () { if (my === turn) fade(st.thumb, 1, 0, 360, Math.max(0, 140 - (performance.now() - t0))); }, function () {});
     // let the zoom get going before the map starts to load
     frames(3).then(function () {
       if (my !== turn) return;
@@ -247,7 +254,7 @@ window.SM_STAGE = (function () {
         m.frame.style.opacity = 1;
       }), m.ready]).then(function () { return frames(2); }).then(function () {
         if (my !== turn) return;
-        after(fade(st.el, 1, 0, FADE, 180)).then(function () { st.el.remove(); shown(m); });
+        after(fade(st.el, 1, 0, FADE, 110)).then(function () { st.el.remove(); shown(m); });
       });
     });
   }
@@ -268,7 +275,7 @@ window.SM_STAGE = (function () {
       if (m.frame.style) after(fade(m.frame, 1, 0, 300)).then(finish); else finish();
       return;
     }
-    var st = build(sec, m.r.key);
+    var st = build(sec, view(m.r.key));
     var wait = st.play(true);
     wait.pause();
     st.el.querySelectorAll('div').forEach(function (d) { d.getAnimations().forEach(function (a) { a.pause(); }); });
@@ -302,31 +309,139 @@ window.SM_STAGE = (function () {
   function home() {
     var s = history.state || {};
     if (!s.direct && s.d) { history.go(-s.d); return; }
-    if (now && now.r.t !== tab) { location.href = R.tabFile(now.r.t); return; }
+    if (now && now.r.t !== tab) { goTab(now.r.t); return; }
     history.pushState(null, '', R.address({ t: tab }));
     close();
   }
 
   function follow() {                                           // back, forward, or an address typed in
     var r = R.fromHash(location.hash);
+    if (coming !== null) {                                      // changed their mind half way
+      if (!r.key && coming === r.t) return;
+      turn++;
+      coming = null;
+      busy = false;
+      document.querySelectorAll('.stage').forEach(function (s) { s.remove(); });
+    }
     if (r.key) { if (!now || !same(now.r, r)) open(r, now ? null : find(r.key)); }
-    else if (r.t === tab || (!r.t && (R.page === 0 || !R.online))) close();
-    else location.replace(R.tabFile(r.t) + R.toHash(r));
+    else if (r.t === tab || !R.online) close();
+    else {
+      if (now) { now.frame.remove(); now = null; html.classList.remove('in-map'); }
+      show(r.t);
+    }
   }
   window.addEventListener('popstate', follow);
   window.addEventListener('hashchange', follow);
 
   /* ---- Sections --------------------------------------------------------------------- */
 
-  var links = [];
-  document.querySelectorAll('.sec').forEach(function (sec) {
-    var r = R.fromHref(sec.href);
-    if (!r) return;
-    links.push({ sec: sec, r: r });
-    if (R.online) sec.href = R.address(r);                      // for copying, or a new tab
-  });
-  function find(key) { var l = links.filter(function (l) { return l.r.key === key; })[0]; return l && l.sec; }
-  function routeOf(sec) { var l = links.filter(function (l) { return l.sec === sec; })[0]; return l && l.r; }
+  function linksIn(root) {
+    var links = [];
+    root.querySelectorAll('.sec').forEach(function (sec) {
+      var r = R.fromHref(sec.href);
+      if (!r) return;
+      links.push({ sec: sec, r: r });
+      if (R.online) sec.href = R.address(r);                    // for copying, or a new tab
+    });
+    return links;
+  }
+  function find(key) { var l = tabs[tab].links.filter(function (l) { return l.r.key === key; })[0]; return l && l.sec; }
+  function routeOf(sec) { var l = tabs[tab].links.filter(function (l) { return l.sec === sec; })[0]; return l && l.r; }
+
+  /* ---- Index pages, changed in place ------------------------------------------------ */
+
+  // What belongs to one index page: its links, heading and sections
+  function nodesOf(doc) { return Array.prototype.slice.call(doc.querySelectorAll('body > .hub-nav, body > h1, body > .sheet')); }
+
+  tabs[tab] = { nodes: nodesOf(document), title: title, links: linksIn(document), y: 0 };
+
+  // Fetch a page and get it ready; its pictures start to load right away
+  var asked = {};
+  function prepare(t) {
+    if (tabs[t]) return Promise.resolve(tabs[t]);
+    return asked[t] || (asked[t] = fetch(R.tabFile(t)).then(function (res) {
+      if (!res.ok) throw new Error(res.status);
+      return res.text();
+    }).then(function (text) {
+      var doc = new DOMParser().parseFromString(text, 'text/html');
+      var nodes = nodesOf(doc).map(function (n) { return document.adoptNode(n); });
+      var main = nodes[nodes.length - 1];
+      main.querySelectorAll('img').forEach(function (img) { img.decoding = 'sync'; });   // painted together with the page
+      tabs[t] = { nodes: nodes, title: doc.title, links: linksIn(main), y: 0 };
+      api.dress(main);
+      return tabs[t];
+    }).catch(function (e) { delete asked[t]; throw e; }));
+  }
+
+  function put(t) {
+    var page = tabs[t];
+    tabs[tab].y = window.scrollY;
+    tabs[tab].nodes.forEach(function (n) { n.remove(); });
+    page.nodes.forEach(function (n) { document.body.appendChild(n); });
+    tab = t;
+    title = document.title = page.title;
+    window.scrollTo(0, page.y);
+    api.changed(page.nodes[page.nodes.length - 1]);
+  }
+
+  // With a section, its picture grows over the window and fades into the page
+  function show(t, sec) {
+    var my = ++turn, ready = prepare(t), st, grown;
+    busy = true;
+    coming = t;
+    document.querySelectorAll('.stage').forEach(function (s) { s.remove(); });
+    if (sec) {
+      var img = sec.querySelector('img'), at = getComputedStyle(img).objectPosition.split(' ').map(parseFloat);
+      var W = innerWidth, H = innerHeight, nw = img.naturalWidth || 16, nh = img.naturalHeight || 9, k = Math.max(W / nw, H / nh) * 1.04;
+      st = build(sec, { win: { x: 0, y: 0, w: W, h: H, r: 0 }, pic: { x: (W - nw * k) * at[0] / 100, y: (H - nh * k) * at[1] / 100, w: nw * k, h: nh * k }, live: [], back: '#10111f' });
+      st.back.remove();
+      grown = after(st.play(false, TAB_ZOOM));
+    }
+    Promise.all([ready, grown]).then(function () {
+      if (my !== turn) return;
+      put(t);
+      coming = null;
+      busy = false;                                             // usable while the picture is still fading
+      if (st) {
+        st.el.style.pointerEvents = 'none';
+        // pictures that have arrived are unpacked first; never longer than a moment
+        var pics = Array.prototype.filter.call(document.querySelectorAll('.sec img'), function (i) { return i.complete && i.decode; });
+        return Promise.race([
+          Promise.all(pics.map(function (i) { return i.decode().catch(function () {}); })),
+          new Promise(function (ok) { setTimeout(ok, 160); })
+        ]).then(function () { return after(fade(st.el, 1, 0, TAB_FADE)); }).then(function () { st.el.remove(); });
+      }
+      fade(tabs[t].nodes[tabs[t].nodes.length - 1], 0, 1, 140);
+    }).catch(function () { if (my === turn) location.href = R.tabFile(t); });
+  }
+
+  function goTab(t, sec) {
+    if (!R.online) { location.href = R.tabFile(t); return; }    // from disk pages cannot be fetched
+    if (now) { now.frame.remove(); now = null; html.classList.remove('in-map'); }
+    if (t === tab) return;
+    history.pushState(null, '', R.address({ t: t }));
+    show(t, sec);
+  }
+
+  // The tab an address leads to, or null: index-2.html -> 'world-geo', index.html -> ''
+  function tabOfHref(href) {
+    var m = /\/index(?:-(\d))?\.html$/.exec(new URL(href, location.href).pathname);
+    return m ? R.TABS[+m[1] || 0] : null;
+  }
+
+  // Once this page is quiet, get the others: whole with a mouse, otherwise only when touched
+  function prepareAll() {
+    var link = navigator.connection || {};
+    if (!R.online || link.saveData || !matchMedia('(hover: hover)').matches) return;
+    R.TABS.reduce(function (wait, t) {
+      return wait.then(function () { return prepare(t); }).then(function (page) {
+        return Promise.all(Array.prototype.map.call(page.nodes[page.nodes.length - 1].querySelectorAll('img'), function (img) {
+          return img.complete ? null : new Promise(function (ok) { img.addEventListener('load', ok); img.addEventListener('error', ok); });
+        }));
+      }).catch(function () {});
+    }, Promise.resolve());
+  }
+  window.addEventListener('load', function () { setTimeout(prepareAll, 150); });
 
   // Fetch the sharp picture as soon as a section is pointed at, the shared ones when all is quiet
   var fetched = {};
@@ -335,11 +450,19 @@ window.SM_STAGE = (function () {
   }
   ['pointerover', 'focusin', 'pointerdown'].forEach(function (type) {
     document.addEventListener(type, function (e) {
-      var sec = e.target.closest && e.target.closest('.sec'), r = sec && routeOf(sec);
+      var a = e.target.closest && e.target.closest('.sec, .hub-nav a'), r = a && routeOf(a), t = a && !r && R.online ? tabOfHref(a.href) : null;
       if (r) warm(r.key);
+      if (t !== null) prepare(t).catch(function () {});
     }, { passive: true });
   });
-  window.addEventListener('load', function () { if (links[1] && !now) warm(links[1].r.key); });
+  window.addEventListener('load', function () { var l = tabs[tab].links[1]; if (l && !now) warm(l.r.key); });
+
+  // dress and changed are filled in by index.js
+  var api = {
+    go: go, find: find, routeOf: routeOf, view: view, goTab: goTab, tabOfHref: tabOfHref,
+    busy: function () { return busy || !!now; },
+    dress: function () {}, changed: function () {}
+  };
 
   var first = R.fromHash(location.hash);
   if (first.key) {
@@ -350,5 +473,5 @@ window.SM_STAGE = (function () {
     if (tab && R.online) history.replaceState(history.state, '', R.address({ t: tab }));
   }
 
-  return { go: go, find: find, routeOf: routeOf, view: view, busy: function () { return busy || !!now; } };
+  return api;
 })();

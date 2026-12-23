@@ -184,6 +184,16 @@ window.SM_STAGE = (function () {
     else if (e.data.sm === 'go') { var r = R.fromHref(e.data.href); if (r) go(r); }
   });
 
+  // Will the map open in the look its pictures were taken in?
+  function plainLook(key) {
+    try {
+      if (key === 'globe') return true;
+      var tiles = localStorage.getItem('tileTheme') || 'classic';
+      if (key.indexOf('wld') !== -1) return tiles === 'classic';
+      return localStorage.getItem('baseMap') !== 'tiles' && !/^isToggled/.test(localStorage.getItem('activeTheme') || '');
+    } catch (e) { return true; }
+  }
+
   /* ---- Open and close ---------------------------------------------------------- */
 
   function same(a, b) { return a && b && R.toHash(a) === R.toHash(b); }
@@ -219,8 +229,10 @@ window.SM_STAGE = (function () {
     var st = build(sec, r.key);
     fade(st.back, 0, 1, ZOOM * 0.6, ZOOM * 0.12);
     var grown = after(st.play());
-    fade(st.tint, st.duotone, 0, 560, ZOOM * 0.75);
-    fade(st.shade, st.shadeAt, 0, 560, ZOOM * 0.6);
+    if (plainLook(r.key)) {                                     // else the tint goes straight over into the chosen theme
+      fade(st.tint, st.duotone, 0, 560, ZOOM * 0.75);
+      fade(st.shade, st.shadeAt, 0, 560, ZOOM * 0.6);
+    }
     m = now = { r: r, sec: sec, frame: { remove: function () {} }, ready: null };
     // big dots of the small picture -> the map's own, on the way
     var t0 = performance.now();

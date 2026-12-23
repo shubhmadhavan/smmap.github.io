@@ -137,6 +137,11 @@
       });
     }
 
+    // One line in several pieces (a current cut at the date line)
+    if (type === 'MULTILINESTRING') {
+      return wkt.match(/\([^()]+\)/g).map(function (g) { return parseGeometry('LINESTRING ' + g); });
+    }
+
     if (type === 'LINESTRING') {
       return {
         type: 'LineString',
@@ -149,6 +154,11 @@
 
   // Average of every vertex (same label anchor the original used)
   function centroid(parts) {
+    // Open lines: the middle of the longest piece, so that the label sits on it
+    if (parts.length && parts.every(function (g) { return g.type === 'LineString' && !g.isPolygonBoundary; })) {
+      var long = parts.reduce(function (a, b) { return b.coordinates.length > a.coordinates.length ? b : a; }).coordinates;
+      return long[Math.floor(long.length / 2)];
+    }
     var lat = 0, lng = 0, n = 0;
     parts.forEach(function (g) {
       var pts = g.type === 'Point' ? [g.coordinates] : g.coordinates;
@@ -158,7 +168,9 @@
   }
 
   /* Turn a map's rows  ["Name", "info; more info", "WKT"]  into entries:
-     { key, label, info, empty, geom }   geom = parsed geometry, or null for headings.
+     { key, label, info, empty, geom, kind }   geom = parsed geometry, or null for headings.
+     kind = an optional 4th value in the row: "warm", "cold" or "neutral" (ocean currents).
+     Such lines are drawn with arrowheads along the way they are written.
      key is unique within the map (used to remember where cards were dragged). */
   function readEntries(rows, prefix) {
     var seen = {};
@@ -172,9 +184,50 @@
         label: name,
         info: row[1] || '',
         empty: !wkt,                        // headings / notes in the list
-        geom: wkt ? parseGeometry(wkt) : null
+        geom: wkt ? parseGeometry(wkt) : null,
+        kind: row[3] || ''
       };
     });
+  }
+
+  // Class names for a line of some kind ('' for all others)
+  function kindClass(en) { return en.kind ? ' flow kind-' + en.kind : ''; }
+
+  // Arrowheads along a line, always the same size on screen: one shape, redrawn after each zoom
+  function flowHeads(map, en, className) {
+    var STEP = 105, LONG = 10, HALF = 4.6;                      // px
+    var parts = Array.isArray(en.geom) ? en.geom : [en.geom];
+
+    function shapes() {
+      var z = map.getZoom(), out = [];
+      function back(x, y) { return map.unproject([x, y], z); }
+      parts.forEach(function (g) {
+        var pts = g.coordinates.map(function (c) { return map.project(c, z); });
+        var end = g.coordinates[g.coordinates.length - 1], left = Math.abs(end[1]) > 179.9 ? STEP / 2 : 0;   // none at the date line
+        var rest = 0, k;
+        for (k = 1; k < pts.length; k++) rest += pts[k].distanceTo(pts[k - 1]);
+        rest -= 30;                                             // … nor right at the start
+        for (var i = pts.length - 1; i > 0; i--) {
+          var a = pts[i], b = pts[i - 1], len = a.distanceTo(b);
+          while (left <= len && len > 0 && (left <= rest || !out.some(function (s) { return s.part === g; }))) {
+            var ux = (a.x - b.x) / len, uy = (a.y - b.y) / len;
+            var x = a.x - ux * left + ux * 2, y = a.y - uy * left + uy * 2, bx = x - ux * LONG, by = y - uy * LONG;
+            out.push([[back(x, y), back(bx - uy * HALF, by + ux * HALF), back(bx + ux * 2.5, by + uy * 2.5), back(bx + uy * HALF, by - ux * HALF)]]);
+            out[out.length - 1].part = g;
+            left += STEP;
+          }
+          left -= len;
+          rest -= len;
+        }
+      });
+      return out;
+    }
+
+    var heads = L.polygon(shapes(), { weight: 1, fillOpacity: 1, smoothFactor: 0, className: className + ' flow-heads' }).addTo(map);
+    function redraw() { heads.setLatLngs(shapes()); }
+    map.on('zoomend', redraw);
+    heads.on('remove', function () { map.off('zoomend', redraw); });
+    return heads;
   }
 
   /* ---- Map -------------------------------------------------------------- */
@@ -761,6 +814,8 @@
     isTyping: isTyping,
     notes: notes,
     labelHtml: labelHtml,
+    kindClass: kindClass,
+    flowHeads: flowHeads,
     dropUp: dropUp,
     toast: toast,
     useWorldBase: function () { if (!tileMode) setBase(true, false); },

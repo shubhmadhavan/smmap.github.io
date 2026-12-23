@@ -45,6 +45,10 @@
 
   --title: "Rozha One", Georgia, serif;
 
+  --warm: #cf3a2b;           /* ocean currents: warm, cold and neither */
+  --cold: #1b62c4;
+  --neutral: #5d6269;
+
   --ink: #10111f;            /* page / frame: the index pages' night */
   --panel: #10111f;          /* panels */
   --text: #ece3cf;           /* parchment */
@@ -233,6 +237,25 @@ path,
   display: none !important;
   opacity: 0 !important;
 }
+
+/* Lines with a direction (ocean currents) */
+.kind-warm { --kind: var(--warm); }
+.kind-cold { --kind: var(--cold); }
+.kind-neutral { --kind: var(--neutral); }
+.map-data-list li:is(.kind-warm, .kind-cold, .kind-neutral) { position: relative; padding-right: 26px; }
+.map-data-list li:is(.kind-warm, .kind-cold, .kind-neutral)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kind);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+}
+#map .flow.leaflet-interactive.added { stroke: var(--kind) !important; fill: none !important; }
+#map .flow-heads.leaflet-interactive.added { fill: var(--kind) !important; fill-opacity: 1 !important; }
 
 /* ---------- Labels ---------- */
 

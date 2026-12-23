@@ -34,7 +34,7 @@ var SM_MAPS = {
   "wld_lakes": ["Map_Geography/Map_World_Lakes", "Lakes"],
   "wld_3":     ["Map_Geography/Map_World_Mountains_Fold", "Fold Mountains"],
   "wld_4":     ["Map_Geography/Map_World_Mountains_Block", "Block Mountains"],
-  "wld_7":     ["Map_Geography/Map_World_Rivers", "Ocean Currents", "draft"],
+  "wld_7":     ["Map_Geography/Map_World_Currents", "Ocean Currents"],
   "wld_8":     ["Map_Geography/Map_World_Conflicts", "Conflict Zones", "draft"],
   "wld_coal":    ["Map_Geography/Map_World_Coal", "Coalfields"],
   "wld_oil":     ["Map_Geography/Map_World_Petroleum", "Petroleum"],
@@ -83,7 +83,7 @@ var SM_MAPS = {
 };
 
 // Raise this after editing data or colours, so returning visitors get the new files
-var SM_VERSION = '2';
+var SM_VERSION = '3';
 
 /* Load one map's rows. Every map_data.js sets the global `mapData`, so it is
    read as soon as its script has run. Used for the page's own map and for maps

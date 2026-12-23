@@ -43,7 +43,7 @@
       var parts = geoms.map(function (g) {
         var layer = g.type === 'Point'
           ? L.circleMarker(g.coordinates, POINT_STYLE)
-          : L.polyline(g.coordinates, L.extend({ className: g.isPolygonBoundary ? 'polygon_leaflet' : 'line_leaflet' }, LINE_STYLE));
+          : L.polyline(g.coordinates, L.extend({ className: (g.isPolygonBoundary ? 'polygon_leaflet' : 'line_leaflet') + SM.kindClass(en), smoothFactor: en.kind ? 0 : 1 }, LINE_STYLE));
         layer.addTo(map);
         layer.on('mouseover', function () { layer.setStyle({ color: HOVER }); });
         layer.on('mouseout', function () { layer.setStyle({ color: BASE }); });
@@ -51,6 +51,7 @@
         return layer;
       });
       if (!parts.length) return;
+      if (en.kind) SM.flowHeads(map, en, 'line_leaflet' + SM.kindClass(en)).on('click', function () { answer(en.key, parts[0]); });
       // Show "the answer" on the biggest part (mainland rather than an island)
       var main = parts.reduce(function (a, b) {
         return (b.getLatLngs ? b.getLatLngs().length : 0) > (a.getLatLngs ? a.getLatLngs().length : 0) ? b : a;

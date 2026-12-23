@@ -1,0 +1,7 @@
+/* Warm red, cold blue, the rest grey. The three colours are --warm, --cold and
+   --neutral at the top of common/app.css (the dots in the list use them too). */
+.leaflet-interactive.flow { stroke: var(--kind) !important; stroke-width: 2.4px !important; stroke-linecap: round; fill: none !important; }
+.leaflet-interactive.flow-heads { fill: var(--kind) !important; fill-opacity: 1 !important; stroke-width: 1.2px !important; stroke-linejoin: round; }
+
+.leaflet-interactive.flow:hover { stroke: var(--kind) !important; stroke-width: 4.5px !important; }
+.leaflet-interactive.flow-heads:hover { stroke-width: 3px !important; }

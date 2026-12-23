@@ -55,6 +55,7 @@ You can access it from this [Link](https://shubhmadhavan.github.io/smmap.github.
    ["Hispar Glacier", "Hispar is source of Shigar River; another note", "POINT (75.2683702 36.0854816)"],
    ];
    ```
+   A line can have a fourth value, `"warm"`, `"cold"` or `"neutral"`: it is then drawn in that colour with arrowheads in the direction it is written (see `Map_World_Currents`).
    Info may be empty; separate several notes with `;`. A row without coordinates is a heading in the list.
    Coordinates are WKT copied from Google My Maps / QGIS: POINT, LINESTRING, POLYGON or GEOMETRYCOLLECTION.
 2. Add one line to `common/maps.js`: `"lakes": ["Map_Geography/Map_Lakes", "Lakes"],`

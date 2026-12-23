@@ -264,7 +264,7 @@
     if (index || loading) return;
     loading = true;
     var s = document.createElement('script');
-    s.src = 'common/places.js?v=3';
+    s.src = 'common/places.js?v=4';
     s.onload = function () { buildIndex(); if (input.value) search(); };
     s.onerror = function () { loading = false; s.remove(); };
     document.head.appendChild(s);

@@ -167,6 +167,7 @@
         li.tabIndex = -1;
         if (en.empty) li.classList.add('empty-item');
         if (!en.label) li.classList.add('blank');
+        if (en.kind) li.classList.add('kind-' + en.kind);
         if (colour) { li.classList.add('added'); li.style.setProperty('--added', colour); }
         li.addEventListener('click', function () {
           var i = items.indexOf(li);
@@ -780,8 +781,10 @@
      (see .added in app.css).
      ----------------------------------------------------------------------- */
   function drawFeatures(map, entries, colour) {
-    function look(style) {
-      return colour ? L.extend({}, style, { className: style.className + ' added' }) : style;
+    function look(style, en) {
+      var more = (colour ? ' added' : '') + (en ? SM.kindClass(en) : '');
+      if (!more) return style;
+      return L.extend({}, style, { className: style.className + more }, en && en.kind ? { smoothFactor: 0 } : null);
     }
     function paint(layer) {
       var el = colour && layer.getElement && layer.getElement();
@@ -800,7 +803,7 @@
       var g = en.geom;
       if (!g) return;
       if (Array.isArray(g)) {
-        var parts = g.map(function (part) { return paint(L.polyline(part.coordinates, look(OUTLINE_STYLE)).addTo(map)); });
+        var parts = g.map(function (part) { return paint(L.polyline(part.coordinates, look(OUTLINE_STYLE, en)).addTo(map)); });
         features[i] = {
           kind: 'area',
           key: en.key, label: en.label, info: en.info,
@@ -810,7 +813,7 @@
       } else if (g.type === 'Point') {
         under[i] = paint(L.circleMarker(g.coordinates, look(UNDER_POINT)).addTo(map));
       } else if (g.type === 'LineString') {
-        under[i] = paint(L.polyline(g.coordinates, look(UNDER_LINE)).addTo(map));
+        under[i] = paint(L.polyline(g.coordinates, look(UNDER_LINE, en)).addTo(map));
       }
     });
 
@@ -829,7 +832,7 @@
         layer = L.circleMarker(g.coordinates, look(POINT_STYLE));
         f = features[i] = { kind: 'point', key: en.key, label: en.label, info: en.info, clickable: [layer, under[i]] };
       } else if (g.type === 'LineString') {
-        layer = L.polyline(g.coordinates, look(LINE_STYLE));
+        layer = L.polyline(g.coordinates, look(LINE_STYLE, en));
         if (colour && isLoop(g.coordinates)) layer.options.className += ' loop';
         f = features[i] = { kind: 'line', key: en.key, label: en.label, info: en.info, clickable: [layer, under[i]] };
       }
@@ -842,6 +845,7 @@
       f.tip = layer.getTooltip().getElement();
       f.tip.style.display = 'none';
       if (colour) { f.tip.classList.add('added'); f.tip.style.setProperty('--added', colour); }
+      if (en.kind) f.clickable.push(paint(SM.flowHeads(map, en, look(LINE_STYLE, en).className)));
       if (!f.paths) f.paths = function () { return [layer.getElement()]; };
       // Where a card's leader starts: the point, a river's midpoint, or an area's centre
       f.anchor = function () { return f._anchor || (f._anchor = layer.getLatLng ? layer.getLatLng() : layer.getCenter()); };

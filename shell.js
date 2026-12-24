@@ -18,7 +18,7 @@ window.SM_STAGE = (function () {
 
   var R = window.SM_ROUTES, html = document.documentElement;
   // ms: into a map, back out, into the live map; and from the home page into a tab
-  var ZOOM = 700, UNZOOM = 560, FADE = 540, TAB_ZOOM = 260, TAB_FADE = 180;
+  var ZOOM = 700, UNZOOM = 560, FADE = 540, TAB_ZOOM = 350, TAB_FADE = 180;
   var PICS = R.ROOT + 'Map_Images/open/';
   var tab = R.TABS[R.page], title = document.title;
   var tabs = {};                               // the index pages by tab: { nodes, title, links, y }

@@ -18,7 +18,7 @@ window.SM_STAGE = (function () {
 
   var R = window.SM_ROUTES, html = document.documentElement;
   // ms: into a map, back out, into the live map; and from the home page into a tab
-  var ZOOM = 700, UNZOOM = 560, FADE = 540, TAB_ZOOM = 350, TAB_FADE = 180;
+  var ZOOM = 700, UNZOOM = 560, FADE = 540, TAB_ZOOM = 400, TAB_SWAP = 230, TAB_FADE = 320;
   var PICS = R.ROOT + 'Map_Images/open/';
   var tab = R.TABS[R.page], title = document.title;
   var tabs = {};                               // the index pages by tab: { nodes, title, links, y }
@@ -395,7 +395,9 @@ window.SM_STAGE = (function () {
       var W = innerWidth, H = innerHeight, nw = img.naturalWidth || 16, nh = img.naturalHeight || 9, k = Math.max(W / nw, H / nh) * 1.04;
       st = build(sec, { win: { x: 0, y: 0, w: W, h: H, r: 0 }, pic: { x: (W - nw * k) * at[0] / 100, y: (H - nh * k) * at[1] / 100, w: nw * k, h: nh * k }, live: [], back: '#10111f' });
       st.back.remove();
-      grown = after(st.play(false, TAB_ZOOM));
+      // the picture all but fills the window at TAB_SWAP: the page fades in while it settles
+      st.play(false, TAB_ZOOM);
+      grown = new Promise(function (ok) { setTimeout(ok, TAB_SWAP); });
     }
     Promise.all([ready, grown]).then(function () {
       if (my !== turn) return;

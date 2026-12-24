@@ -83,17 +83,82 @@ am5.ready(function () {
     [was, picked].forEach(function (p) { if (p) paintOne(p); });
     $('country').textContent = picked ? picked.dataItem.dataContext.name : '';
     if (!picked) return;
-    var c = picked.geoCentroid();
-    var ease = am5.ease.inOut(am5.ease.cubic);
-    chart.animate({ key: 'rotationX', to: nearestTurn(-c.longitude), duration: 1300, easing: ease });
-    chart.animate({ key: 'rotationY', to: -c.latitude, duration: 1300, easing: ease });
+    moveTo(picked);
   });
 
-  // Turn the short way round
-  function nearestTurn(to) {
-    var from = chart.get('rotationX', 0);
-    return to + 360 * Math.round((from - to) / 360);
+  /* ---- Bring the chosen country to the middle -------------------------------
+     Zooming at the pointer pushes the globe off centre, so turning it is not
+     enough: the globe slides back to the middle while it turns, and the country
+     travels in a straight line. Closer in than MOVE_LIMIT nothing moves.
+     ----------------------------------------------------------------------- */
+  var MOVE_LIMIT = 8;                       // zoom level: 1 is the whole globe, 32 the closest
+  var RAD = Math.PI / 180, moving = 0;
+
+  function stopMove() { cancelAnimationFrame(moving); moving = 0; }
+
+  // The middle of the main land: far-off small parts (Hawaii, Guiana) do not count
+  function middleOf(polygon) {
+    var g = polygon.get('geometry');
+    if (g.type === 'MultiPolygon') {
+      var parts = g.coordinates.map(function (c) { return { c: c, size: am5map.getGeoArea({ type: 'Polygon', coordinates: c }) }; });
+      var most = Math.max.apply(null, parts.map(function (p) { return p.size; }));
+      g = { type: 'MultiPolygon', coordinates: parts.filter(function (p) { return p.size > most * 0.25; }).map(function (p) { return p.c; }) };
+    }
+    return am5map.getGeoCentroid(g);
   }
+
+  // The turn that shows a place at (x, y) from the globe's centre; 1 is the globe's radius
+  function turnFor(lon, lat, x, y) {
+    var fit = function (v) { return Math.max(-1, Math.min(1, v)); };
+    var a = Math.asin(fit(x / Math.max(Math.cos(lat), 1e-6)));
+    var up = Math.cos(lat) * Math.cos(a), far = Math.hypot(Math.sin(lat), up) || 1e-6;
+    return { x: a / RAD - lon / RAD, y: (Math.asin(fit(y / far)) - Math.atan2(Math.sin(lat), up)) / RAD };
+  }
+
+  function near(d) { return d - 360 * Math.round(d / 360); }          // the short way round
+
+  function moveTo(polygon) {
+    stopMove();
+    if (chart.get('zoomLevel', 1) > MOVE_LIMIT) return;
+
+    var place = middleOf(polygon), lon = place.longitude * RAD, lat = place.latitude * RAD;
+    var mid = function () { return { x: chart.innerWidth() / 2, y: chart.innerHeight() / 2 }; };
+    var size = function () { return chart.getPrivate('mapScale') * chart.get('zoomLevel', 1); };
+    var m = mid(), globe = { x: chart.get('translateX', m.x), y: chart.get('translateY', m.y) };
+    var rx = chart.get('rotationX', 0), ry = chart.get('rotationY', 0), r = size();
+
+    // where the country is now, from the globe's centre
+    var l = lon + rx * RAD, t = ry * RAD;
+    var from = {
+      x: Math.cos(lat) * Math.sin(l),
+      y: Math.sin(lat) * Math.cos(t) + Math.cos(lat) * Math.cos(l) * Math.sin(t)
+    };
+    var first = turnFor(lon, lat, from.x, from.y);
+    var offX = near(rx - first.x), offY = near(ry - first.y);         // not 0 only across a pole
+    var way = Math.hypot(globe.x + from.x * r - m.x, globe.y - from.y * r - m.y);
+    var time = 650 + 550 * Math.min(1, way / Math.max(m.x, m.y));
+    var start = 0;
+
+    (function step(now) {
+      if (now) {
+        start = start || now;
+        var k = Math.min(1, (now - start) / time), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2, left = 1 - e;
+        var c = mid(), R = size();
+        var gx = c.x + (globe.x - m.x) * left, gy = c.y + (globe.y - m.y) * left;
+        var px = c.x + (globe.x + from.x * r - m.x) * left, py = c.y + (globe.y - from.y * r - m.y) * left;
+        var to = turnFor(lon, lat, (px - gx) / R, (gy - py) / R);
+        chart.setAll({ translateX: gx, translateY: gy, rotationX: to.x + offX * left, rotationY: to.y + offY * left });
+        if (k === 1) { moving = 0; return; }
+      }
+      moving = requestAnimationFrame(step);
+    })();
+  }
+
+  // The user's own hand always wins
+  ['pointerdown', 'wheel', 'touchstart'].forEach(function (n) {
+    document.addEventListener(n, stopMove, { capture: true, passive: true });
+  });
+  document.addEventListener('keydown', stopMove, true);
 
   /* ---- Give neighbours different colours --------------------------------------
      Countries that share border points in the geodata are neighbours; the ones
